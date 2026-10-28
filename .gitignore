@@ -1,0 +1,30 @@
+# 의존성·빌드 산출물
+node_modules/
+apps/web/dist/
+.DS_Store
+
+# 플랫폼으로 복사되는 웹 번들 (`pnpm run build` 가 다시 만든다)
+apps/ios/YeollinHangul/Resources/web/*
+!apps/ios/YeollinHangul/Resources/web/.gitkeep
+apps/android/app/src/main/assets/web/*
+!apps/android/app/src/main/assets/web/.gitkeep
+
+# iOS (XcodeGen 이 project.yml 에서 생성)
+apps/ios/YeollinHangul.xcodeproj/
+apps/ios/build/
+xcuserdata/
+*.xcresult
+
+# Android
+apps/android/.gradle/
+apps/android/.kotlin/
+apps/android/build/
+apps/android/app/build/
+apps/android/local.properties
+apps/android/.idea/
+*.iml
+*.keystore
+*.jks
+
+# 로컬 빌드 로그
+*.log

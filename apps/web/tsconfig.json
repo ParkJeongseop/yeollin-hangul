@@ -1,0 +1,28 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "strict": true,
+    "esModuleInterop": true,
+    "skipLibCheck": true,
+    "forceConsistentCasingInFileNames": true,
+    "resolveJsonModule": true,
+    "allowImportingTsExtensions": true,
+    "isolatedModules": true,
+    "noEmit": true,
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "types": ["chrome", "vite/client"],
+    "paths": {
+      "@wasm/rhwp.js": ["./vendor/rhwp-core/rhwp.d.ts"],
+      "@wasm/*": ["./vendor/rhwp-core/*"],
+      "@rhwp/hwpctrl/studio-plugin": ["./src/studio-plugin-slot.ts"],
+      "@yeollin/*": ["./src/*"],
+      "@/*": ["../../third_party/rhwp/rhwp-studio/src/*"],
+      "canvaskit-wasm": ["./node_modules/canvaskit-wasm"],
+      "canvaskit-wasm/*": ["./node_modules/canvaskit-wasm/*"],
+      "@noble/hashes/*": ["./node_modules/@noble/hashes/*"]
+    }
+  },
+  "include": ["src", "../../third_party/rhwp/rhwp-studio/src/vite-env.d.ts"]
+}

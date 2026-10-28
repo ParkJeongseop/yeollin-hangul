@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="yeollin_primary">#1F4A8C</color>
+    <color name="yeollin_accent">#3378CC</color>
+
+    <style name="Theme.Yeollin" parent="Theme.AppCompat.DayNight.NoActionBar">
+        <item name="colorPrimary">@color/yeollin_primary</item>
+        <item name="colorPrimaryDark">@color/yeollin_primary</item>
+        <item name="colorAccent">@color/yeollin_accent</item>
+    </style>
+</resources>

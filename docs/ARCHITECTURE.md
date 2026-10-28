@@ -1,0 +1,62 @@
+# 아키텍처
+
+열린한글은 세 층으로 나뉜다. 문서 엔진과 편집 화면은 upstream 을 그대로 쓰고, 이 저장소는 OS 와 잇는 얇은 층만 소유한다.
+
+```text
+┌────────────────────────── iOS (SwiftUI) / Android (Kotlin) ──────────────────────────┐
+│ 홈·최근 문서 · 파일 앱/카카오톡에서 열기 · 저장 위치 선택 · 공유 · 인쇄/PDF · 사진 선택  │
+│                         WKWebView / Android WebView                                   │
+│ ┌──────────────────────────── 웹 번들 (apps/web) ───────────────────────────────────┐ │
+│ │ upstream rhwp-studio (?chrome=embed)  +  열린한글 플러그인 (ext:yeollin-* 명령)      │ │
+│ │ rhwp WASM 엔진 (파싱·조판·렌더링·HWP/HWPX 직렬화)                                    │ │
+│ └────────────────────────────────────────────────────────────────────────────────────┘ │
+└────────────────────────────────────────────────────────────────────────────────────────┘
+```
+
+| 층 | 위치 | 소유 |
+| --- | --- | --- |
+| 문서 엔진, 편집 화면 | `third_party/rhwp` (submodule) | upstream, 수정하지 않음 |
+| 웹 번들 | `apps/web` | 열린한글: 빌드 설정, 브리지, 플러그인 |
+| iOS 셸 | `apps/ios` | 열린한글 |
+| Android 셸 | `apps/android` | 열린한글 |
+
+## 왜 이렇게 나눴나
+
+- **엔진은 WebView 안 WASM 하나만 쓴다.** upstream studio 는 `WasmBridge` 를 같은 프로세스에서 직접 부르도록
+  짜여 있다. 엔진을 네이티브 FFI 로 옮기면 편집 명령 전체를 브리지로 넘겨야 한다. 앱이 맡을 일은 OS 연결뿐이므로
+  편집은 upstream 에 맡기고 브리지는 파일 바이트와 인쇄만 다룬다.
+- **플랫폼별 순수 네이티브 셸.** 구현할 기능(문서 선택기, 제자리 열기, 인텐트 필터, 공유, 인쇄, 사진 선택)이
+  모두 OS API 라 크로스플랫폼 프레임워크로 얻는 이득이 작다. 공유는 웹 번들과 브리지 계약으로 한다.
+- **upstream 무수정.** `chrome=embed` 프로파일, `?url=` 로드, 플러그인 API, 확장 명령 같은 공개 접점만 쓴다.
+  upstream 을 올릴 때 할 일은 submodule 포인터, WASM, 검증 스크립트 실행으로 줄어든다. 자세한 내용은 [UPSTREAM.md](UPSTREAM.md).
+
+## 데이터 흐름
+
+**열기**: 네이티브가 파일 바이트를 메모리에 읽고 일회용 토큰 URL(`/__document/<token>`)로 내어 준다.
+upstream studio 가 `?url=` 로 그 바이트를 읽어 연다. 문서는 앱 밖으로 나가지 않는다.
+Android 앱은 `INTERNET` 권한이 없다.
+
+**저장**: 웹 플러그인이 upstream `exportHwpWithReport`/`exportHwpxWithReport` 로 바이트와 내용 손실 보고를 만들고,
+base64 로 네이티브에 넘긴다. 네이티브가 원본 덮어쓰기 또는 위치 선택기를 결정한다([BRIDGE.md](BRIDGE.md#저장-규칙)).
+저장이 끝나면 웹이 `rhwpStudio.notifySaved` 로 upstream 의 변경 상태를 정리한다.
+
+**인쇄·PDF**: 웹이 upstream 인쇄와 같은 계약으로 쪽 SVG 를 만들어 `@media print` 전용 DOM 에 붙인다.
+iOS 는 이 DOM 을 문서 쪽 크기 PDF 로 만든 뒤 인쇄하거나 공유하고, Android 는 WebView 인쇄 어댑터로 인쇄 대화상자에 넘긴다.
+
+## 외부에서 열기
+
+| 경로 | iOS | Android |
+| --- | --- | --- |
+| 파일 앱에서 탭 | `LSSupportsOpeningDocumentsInPlace` + `onOpenURL`, 원본에 제자리 저장 | `ACTION_VIEW` 인텐트, 쓰기 권한이 있으면 제자리 저장 |
+| 카카오톡·메일의 "다른 앱으로 열기" | `Documents/Inbox` 사본을 `받은 문서` 폴더로 옮겨 연다 | `ACTION_VIEW`/`ACTION_SEND`, 읽기 전용이면 다른 이름으로 저장 |
+| 앱 안에서 열기 | `fileImporter` | `ACTION_OPEN_DOCUMENT` + 영구 접근권 |
+
+파일 형식은 확장자를 먼저 보고, 없거나 다르면 서명(OLE, ZIP, `<HWPML`)으로 판정한다.
+메신저가 `application/octet-stream` 으로 넘긴 파일도 서명이 맞으면 연다.
+
+## 아직 없는 것
+
+- iOS Quick Look 미리보기·썸네일 확장. alhangeul-macos 의 `RustBridge`/`RhwpCoreBridge` 를 iOS 타깃으로 옮겨 붙인다.
+- 모바일 터치 편집 UX(선택 핸들, 모바일 도구 모음). upstream studio 위에 웹 쪽 개선으로 얹는다.
+  iOS 시뮬레이터에서 upstream 메뉴 막대(파일·편집·입력…)는 탭으로 드롭다운이 열리지 않았다. 도구 상자 버튼은 동작한다.
+- 앱 크기 최적화. 웹 번들 약 44MB 중 글꼴 22MB, CanvasKit WASM 7MB 를 선택적으로 줄일 수 있다.

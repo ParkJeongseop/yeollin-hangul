@@ -1,0 +1,25 @@
+{
+  "name": "@yeollin/web",
+  "version": "0.1.0",
+  "private": true,
+  "description": "열린한글 웹 번들: upstream rhwp-studio + 네이티브 브리지 플러그인",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "typecheck": "tsc -p tsconfig.json",
+    "build": "tsc -p tsconfig.json && vite build",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@noble/hashes": "^2.4.0",
+    "canvaskit-wasm": "^0.42.0"
+  },
+  "devDependencies": {
+    "@types/chrome": "^0.3.4",
+    "jsdom": "^27.0.0",
+    "typescript": "^7.0.2",
+    "vite": "^8.3.2",
+    "vitest": "^4.1.2"
+  }
+}

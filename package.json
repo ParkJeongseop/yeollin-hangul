@@ -1,0 +1,17 @@
+{
+  "name": "yeollin-hangul",
+  "version": "0.1.0",
+  "private": true,
+  "description": "열린한글 (Yeollin Hangul): rhwp 기반 iOS/Android HWP·HWPX 앱",
+  "license": "MIT",
+  "type": "module",
+  "packageManager": "pnpm@10.33.0",
+  "scripts": {
+    "build:web": "pnpm --filter @yeollin/web build",
+    "sync:web": "node scripts/sync-web.mjs",
+    "build": "pnpm run build:web && pnpm run sync:web",
+    "test": "pnpm --filter @yeollin/web test && node --test scripts/tests/*.test.mjs",
+    "typecheck": "pnpm --filter @yeollin/web typecheck",
+    "verify:upstream": "node scripts/verify-upstream.mjs"
+  }
+}
