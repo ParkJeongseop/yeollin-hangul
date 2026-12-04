@@ -180,7 +180,7 @@ final class EditorFlowUITests: XCTestCase {
         XCTAssertTrue(next.waitForExistence(timeout: 60), "도구 상자 넘기기 버튼이 보여야 한다")
         let picture = app.buttons["그림"].firstMatch
         var attempts = 0
-        while !picture.isHittable && attempts < 6 {
+        while !picture.isHittable && attempts < 16 {
             next.tap()
             sleep(1)
             attempts += 1

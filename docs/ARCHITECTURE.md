@@ -59,4 +59,5 @@ iOS 는 이 DOM 을 문서 쪽 크기 PDF 로 만든 뒤 인쇄하거나 공유�
 - iOS Quick Look 미리보기·썸네일 확장. alhangeul-macos 의 `RustBridge`/`RhwpCoreBridge` 를 iOS 타깃으로 옮겨 붙인다.
 - 모바일 터치 편집 UX(선택 핸들, 모바일 도구 모음). upstream studio 위에 웹 쪽 개선으로 얹는다.
   iOS 시뮬레이터에서 upstream 메뉴 막대(파일·편집·입력…)는 탭으로 드롭다운이 열리지 않았다. 도구 상자 버튼은 동작한다.
-- 앱 크기 최적화. 웹 번들 약 44MB 중 글꼴 22MB, CanvasKit WASM 7MB 를 선택적으로 줄일 수 있다.
+- 앱 크기 최적화. 웹 번들 약 67MB(rhwp v0.9.1 기준) 중 글꼴 30MB, rhwp WASM 28MB, CanvasKit WASM 7MB 다.
+  rhwp WASM 은 v0.9.0 에서 PDF 가져오기가 들어가며 12MB 에서 28MB 로 늘었다.

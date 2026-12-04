@@ -9,6 +9,7 @@ export default defineConfig({
     __YEOLLIN_WEB_VERSION__: JSON.stringify('test'),
     __RHWP_DISABLE_EXTERNAL_WEBFONTS__: 'true',
     __RHWP_HWPCTRL__: 'true',
+    __RHWP_AI__: 'false',
   },
   resolve: {
     alias: [

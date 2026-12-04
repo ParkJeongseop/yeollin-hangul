@@ -60,6 +60,8 @@ export default defineConfig({
     __RHWP_DISABLE_EXTERNAL_WEBFONTS__: 'true',
     // 플러그인 슬롯(hwpctrl)을 살려 둔다. 내용물은 아래 별칭이 열린한글 플러그인으로 바꾼다.
     __RHWP_HWPCTRL__: 'true',
+    // upstream AI 도우미 패널은 외부 API 를 부른다. 앱은 문서를 기기 밖으로 내보내지 않으므로 뺀다.
+    __RHWP_AI__: 'false',
     __YEOLLIN_WEB_VERSION__: JSON.stringify(webPackage.version),
   },
   resolve: {
@@ -67,6 +69,8 @@ export default defineConfig({
       { find: /^\/@yeollin\/(.*)$/, replacement: `${resolve(here, 'src')}/$1` },
       { find: '@rhwp/hwpctrl/studio-plugin', replacement: resolve(here, 'src/studio-plugin-slot.ts') },
       { find: '@wasm/rhwp.js', replacement: resolve(vendorDir, 'rhwp.js') },
+      // upstream PDF 가져오기 워커(rhwp-shared/pdf/import-worker.js)는 저장소 루트의 wasm-pack 출력 `pkg/` 를 상대 경로로 읽는다.
+      { find: /^\.\.\/\.\.\/pkg\/(.*)$/, replacement: `${vendorDir}/$1` },
       { find: '@wasm', replacement: vendorDir },
       { find: '@yeollin', replacement: resolve(here, 'src') },
       { find: '@', replacement: resolve(upstreamStudio, 'src') },

@@ -30,6 +30,7 @@ import {
   saveFormatFromFileName,
 } from './save-policy';
 import { preparePrintDocument } from './print-document';
+import { installFontPromptAutoAnswer } from './font-prompt';
 
 /** upstream `main.ts` 의 플러그인 allowlist 가 받아 주는 id. docs/UPSTREAM.md 참고. */
 export const STUDIO_PLUGIN_SLOT_ID = 'hwpctrl';
@@ -88,6 +89,7 @@ class YeollinHost {
   async activate(): Promise<PluginSurface> {
     this.registerCommands();
     this.installImageInsertInterception();
+    installFontPromptAutoAnswer();
     this.host.events.on('document-dirty-changed', (payload) => {
       this.session.dirty = Boolean((payload as { dirty?: boolean } | undefined)?.dirty);
       this.publishState();

@@ -1,14 +1,14 @@
 {
   "schemaVersion": 1,
   "source": "https://github.com/edwardkim/rhwp",
-  "version": "0.8.7",
-  "tag": "v0.8.7",
-  "commit": "1a76570e833917d15817415a53c09ad61ab3203f",
+  "version": "0.9.1",
+  "tag": "v0.9.1",
+  "commit": "981ce66b4183b13c1a3b5907e04a8969c8c42034",
   "submodule": "third_party/rhwp",
   "wasm": {
     "package": "apps/web/vendor/rhwp-core",
     "provenance": "apps/web/vendor/rhwp-core/PROVENANCE.json",
-    "origin": "HOP(golbin/hop) apps/studio-host/vendor/rhwp-core 에서 가져온 동일 태그 빌드. 해시는 PROVENANCE.json 과 대조한다."
+    "origin": "upstream 이 npm 에 게시한 @rhwp/core@0.9.1 (gitHead 가 태그 커밋과 같다). 해시는 PROVENANCE.json 과 대조한다."
   },
   "pluginSeam": {
     "alias": "@rhwp/hwpctrl/studio-plugin",
