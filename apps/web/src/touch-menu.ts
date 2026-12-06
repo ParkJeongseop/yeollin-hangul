@@ -31,6 +31,10 @@ export function installTouchMenu(root: Document = document): () => void {
     const touch = event.touches.length === 1 ? event.touches[0] : null;
     const target = touch && event.target instanceof Element ? menuTarget(event.target) : null;
     start = touch && target ? { target, x: touch.clientX, y: touch.clientY } : null;
+    // 본문 입력창에 초점이 남아 있으면 Android WebView 가 이 탭에 키보드를 다시 올리고, 키보드가 뜨면
+    // upstream 이 좁은 화면에서 메뉴 막대를 숨겨 메뉴를 쓸 수 없다. 메뉴를 여는 동안에는 초점을 푼다.
+    // 도구 상자 버튼은 입력을 이어 가는 동작(굵게 등)이라 초점을 그대로 둔다.
+    if (target && target.closest('#menu-bar')) blurEditable(root);
   };
 
   const onTouchEnd = (event: TouchEvent) => {
@@ -68,4 +72,12 @@ export function installTouchMenu(root: Document = document): () => void {
 /** 탭을 직접 처리할 요소. 하위 메뉴를 여는 `.md-sub` 줄은 브라우저 기본 동작(hover 로 펼침)에 맡긴다. */
 function menuTarget(element: Element): Element | null {
   return element.closest(ITEM_SELECTOR) ?? element.closest(TITLE_SELECTOR) ?? element.closest(TOOL_BUTTON_SELECTOR);
+}
+
+function blurEditable(root: Document): void {
+  const active = root.activeElement;
+  if (!(active instanceof HTMLElement)) return;
+  if (active instanceof HTMLInputElement || active instanceof HTMLTextAreaElement || active.isContentEditable) {
+    active.blur();
+  }
 }

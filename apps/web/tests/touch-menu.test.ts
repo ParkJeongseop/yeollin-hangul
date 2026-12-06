@@ -103,6 +103,16 @@ describe('touch menu', () => {
     expect(tap(document.getElementById('font')!).defaultPrevented).toBe(false);
   });
 
+  it('메뉴를 누르면 본문 입력창의 초점을 풀고, 도구 상자 버튼은 초점을 둔다', () => {
+    const input = document.createElement('textarea');
+    document.body.appendChild(input);
+    input.focus();
+    tap(document.getElementById('tool')!);
+    expect(document.activeElement).toBe(input);
+    tap(title('file'));
+    expect(document.activeElement).not.toBe(input);
+  });
+
   it('손가락이 움직였으면(스크롤) 건드리지 않는다', () => {
     touch('touchstart', title('file'), 10, 10);
     const end = touch('touchend', title('file'), 60, 10);
