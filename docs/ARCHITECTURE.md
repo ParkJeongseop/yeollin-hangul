@@ -71,6 +71,8 @@ iOS 는 이 DOM 을 문서 쪽 크기 PDF 로 만든 뒤 인쇄하거나 공유�
 - iOS 파일 앱의 썸네일 확장은 보관한 그림을 쓰지 않는다(문서에 든 그림만 쓴다).
 - 홈 목록: 목록형과 아이콘형을 더 보기 메뉴에서 바꾼다. 고른 방식은 기기에 저장한다
   (iOS `@AppStorage("home.layout")`, Android `home` 환경설정의 `layout.grid`).
+- 홈 목록은 이름으로 검색하고, 최근 연 순서와 이름순으로 정렬한다. 정렬 방식도 기기에 저장한다
+  (iOS `@AppStorage("home.sort")`, Android `home` 환경설정의 `sort.name`).
 
 ## 글꼴
 

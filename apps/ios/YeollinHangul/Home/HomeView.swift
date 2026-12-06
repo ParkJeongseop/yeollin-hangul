@@ -8,6 +8,12 @@ struct HomeView: View {
     @State private var showingLicenses = false
     @State private var showingFonts = false
     @AppStorage("home.layout") private var layout: HomeLayout = .list
+    @AppStorage("home.sort") private var sort: HomeSort = .recent
+    @State private var query = ""
+
+    private var visibleItems: [RecentDocument] {
+        recents.visibleItems(matching: query, sort: sort)
+    }
 
     var body: some View {
         NavigationStack {
@@ -19,6 +25,7 @@ struct HomeView: View {
                 }
             }
             .navigationTitle("열린한글")
+            .searchable(text: $query, prompt: Text("문서 이름 검색"))
             .toolbar {
                 ToolbarItemGroup(placement: .primaryAction) {
                     Button {
@@ -46,6 +53,18 @@ struct HomeView: View {
                         }
                     }
                     .accessibilityIdentifier("home.layout")
+                }
+                ToolbarItem(placement: .secondaryAction) {
+                    Button {
+                        sort = sort == .name ? .recent : .name
+                    } label: {
+                        if sort == .name {
+                            Label("최근 연 순서로 정렬", systemImage: "clock")
+                        } else {
+                            Label("이름순으로 정렬", systemImage: "textformat.abc")
+                        }
+                    }
+                    .accessibilityIdentifier("home.sort")
                 }
                 ToolbarItem(placement: .secondaryAction) {
                     Button {
@@ -100,9 +119,15 @@ struct HomeView: View {
                     }
                     .padding(.vertical, 8)
                 }
+            } else if visibleItems.isEmpty {
+                Section {
+                    Text("검색 결과가 없습니다")
+                        .foregroundStyle(.secondary)
+                        .accessibilityIdentifier("home.noResults")
+                }
             } else {
                 Section("최근 문서") {
-                    ForEach(recents.items) { item in
+                    ForEach(visibleItems) { item in
                         Button {
                             model.openRecent(item)
                         } label: {
@@ -110,16 +135,21 @@ struct HomeView: View {
                                 DocumentThumbnailView(item: item, resolve: recents.resolve, revision: recents.thumbnailRevision)
                                 VStack(alignment: .leading, spacing: 2) {
                                     Text(item.name)
-                                        .foregroundStyle(.primary)
+                                        .foregroundStyle(Color(.label))
                                     Text(openedText(item))
                                         .font(.caption)
-                                        .foregroundStyle(.secondary)
+                                        .foregroundStyle(Color(.secondaryLabel))
                                 }
+                                Spacer(minLength: 0)
                             }
+                            .contentShape(Rectangle())
                         }
+                        // 기본 단추 모양은 줄 전체를 강조색으로 물들인다. 아이콘형과 같은 글자색을 쓴다.
+                        .buttonStyle(.plain)
                     }
                     .onDelete { offsets in
-                        offsets.map { recents.items[$0] }.forEach(recents.remove)
+                        let shown = visibleItems
+                        offsets.map { shown[$0] }.forEach(recents.remove)
                     }
                 }
             }
@@ -134,8 +164,13 @@ struct HomeView: View {
                     .font(.footnote)
                     .foregroundStyle(.secondary)
                     .textCase(.uppercase)
+                if visibleItems.isEmpty {
+                    Text("검색 결과가 없습니다")
+                        .foregroundStyle(.secondary)
+                        .accessibilityIdentifier("home.noResults")
+                }
                 LazyVGrid(columns: [GridItem(.adaptive(minimum: 104), spacing: 12, alignment: .top)], spacing: 20) {
-                    ForEach(recents.items) { item in
+                    ForEach(visibleItems) { item in
                         Button {
                             model.openRecent(item)
                         } label: {
@@ -181,4 +216,10 @@ struct HomeView: View {
 enum HomeLayout: String {
     case list
     case grid
+}
+
+/// 홈의 최근 문서 정렬 방식.
+enum HomeSort: String {
+    case recent
+    case name
 }

@@ -64,4 +64,9 @@
     <string name="fonts_error_not_font">%1$s: Not a TTF, OTF, or TTC font file.</string>
     <string name="fonts_error_too_large">%1$s: The file is too large.</string>
     <string name="fonts_error_unreadable">%1$s: Can\'t read the file.</string>
+    <string name="action_search">Search</string>
+    <string name="search_hint">Search by name</string>
+    <string name="search_no_results">No results</string>
+    <string name="action_sort_by_name">Sort by name</string>
+    <string name="action_sort_by_recent">Sort by recent</string>
 </resources>

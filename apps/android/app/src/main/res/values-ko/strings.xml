@@ -64,4 +64,9 @@
     <string name="fonts_error_not_font">%1$s: TTF, OTF, TTC 글꼴 파일이 아닙니다.</string>
     <string name="fonts_error_too_large">%1$s: 파일이 너무 큽니다.</string>
     <string name="fonts_error_unreadable">%1$s: 파일을 읽을 수 없습니다.</string>
+    <string name="action_search">검색</string>
+    <string name="search_hint">문서 이름 검색</string>
+    <string name="search_no_results">검색 결과가 없습니다</string>
+    <string name="action_sort_by_name">이름순으로 정렬</string>
+    <string name="action_sort_by_recent">최근 연 순서로 정렬</string>
 </resources>

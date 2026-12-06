@@ -14,6 +14,7 @@ import android.widget.TextView
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
+import androidx.appcompat.widget.SearchView
 import androidx.appcompat.widget.Toolbar
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
@@ -35,6 +36,8 @@ class MainActivity : AppCompatActivity() {
     private lateinit var list: RecyclerView
     private val preferences by lazy { getSharedPreferences("home", MODE_PRIVATE) }
     private var grid = false
+    private var sortByName = false
+    private var query = ""
 
     private val openDocument = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) {
@@ -52,6 +55,7 @@ class MainActivity : AppCompatActivity() {
         list = findViewById(R.id.recent_list)
         list.adapter = adapter
         grid = preferences.getBoolean(KEY_GRID, false)
+        sortByName = preferences.getBoolean(KEY_SORT_BY_NAME, false)
         applyLayout()
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.root)) { view, insets ->
             val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout())
@@ -67,11 +71,37 @@ class MainActivity : AppCompatActivity() {
 
     override fun onCreateOptionsMenu(menu: Menu): Boolean {
         menuInflater.inflate(R.menu.home, menu)
+        val search = menu.findItem(R.id.action_search)
+        (search.actionView as SearchView).apply {
+            queryHint = getString(R.string.search_hint)
+            setOnQueryTextListener(object : SearchView.OnQueryTextListener {
+                override fun onQueryTextSubmit(text: String): Boolean {
+                    clearFocus()
+                    return true
+                }
+
+                override fun onQueryTextChange(text: String): Boolean {
+                    this@MainActivity.query = text
+                    refresh()
+                    return true
+                }
+            })
+        }
+        search.setOnActionExpandListener(object : MenuItem.OnActionExpandListener {
+            override fun onMenuItemActionExpand(item: MenuItem): Boolean = true
+
+            override fun onMenuItemActionCollapse(item: MenuItem): Boolean {
+                query = ""
+                refresh()
+                return true
+            }
+        })
         return true
     }
 
     override fun onPrepareOptionsMenu(menu: Menu): Boolean {
         menu.findItem(R.id.action_layout)?.setTitle(if (grid) R.string.action_view_as_list else R.string.action_view_as_icons)
+        menu.findItem(R.id.action_sort)?.setTitle(if (sortByName) R.string.action_sort_by_recent else R.string.action_sort_by_name)
         return super.onPrepareOptionsMenu(menu)
     }
 
@@ -88,6 +118,13 @@ class MainActivity : AppCompatActivity() {
             grid = !grid
             preferences.edit().putBoolean(KEY_GRID, grid).apply()
             applyLayout()
+            invalidateOptionsMenu()
+            true
+        }
+        R.id.action_sort -> {
+            sortByName = !sortByName
+            preferences.edit().putBoolean(KEY_SORT_BY_NAME, sortByName).apply()
+            refresh()
             invalidateOptionsMenu()
             true
         }
@@ -117,10 +154,12 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun refresh() {
-        val items = recents.list()
+        val all = recents.list()
+        val items = RecentListing.apply(all, query, sortByName) { it.name }
         adapter.submit(items)
-        findViewById<View>(R.id.empty).visibility = if (items.isEmpty()) View.VISIBLE else View.GONE
-        findViewById<View>(R.id.recent_header).visibility = if (items.isEmpty()) View.GONE else View.VISIBLE
+        findViewById<View>(R.id.empty).visibility = if (all.isEmpty()) View.VISIBLE else View.GONE
+        findViewById<View>(R.id.recent_header).visibility = if (all.isEmpty()) View.GONE else View.VISIBLE
+        findViewById<View>(R.id.no_results).visibility = if (all.isNotEmpty() && items.isEmpty()) View.VISIBLE else View.GONE
     }
 
     private fun openRecent(item: RecentDocument) {
@@ -202,6 +241,7 @@ class MainActivity : AppCompatActivity() {
 
     private companion object {
         const val KEY_GRID = "layout.grid"
+        const val KEY_SORT_BY_NAME = "sort.name"
         /** 아이콘형 한 칸의 최소 너비. */
         const val GRID_CELL_DP = 116
         /** 확장자를 모르는 저장소는 HWP 를 octet-stream 으로 보고하므로 함께 허용하고, 열 때 서명을 확인한다. */

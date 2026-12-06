@@ -74,3 +74,7 @@
 "%@: 파일이 너무 큽니다." = "%@: The file is too large.";
 "%@: 파일을 읽을 수 없습니다." = "%@: Can't read the file.";
 "%@ 외 %lld개" = "%@ and %lld more";
+"문서 이름 검색" = "Search by name";
+"최근 연 순서로 정렬" = "Sort by Recent";
+"이름순으로 정렬" = "Sort by Name";
+"검색 결과가 없습니다" = "No Results";

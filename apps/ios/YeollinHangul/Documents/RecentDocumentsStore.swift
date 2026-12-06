@@ -30,6 +30,16 @@ final class RecentDocumentsStore: ObservableObject {
         }
     }
 
+    /// 검색어와 정렬 방식을 적용한 목록. 검색은 이름에서 대소문자를 가리지 않고 찾는다.
+    func visibleItems(matching query: String, sort: HomeSort) -> [RecentDocument] {
+        let needle = query.trimmingCharacters(in: .whitespacesAndNewlines)
+        let matched = needle.isEmpty ? items : items.filter { $0.name.localizedCaseInsensitiveContains(needle) }
+        switch sort {
+        case .recent: return matched
+        case .name: return matched.sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
+        }
+    }
+
     func record(_ url: URL) {
         guard let bookmark = try? url.bookmarkData(options: [], includingResourceValuesForKeys: nil, relativeTo: nil) else {
             return
