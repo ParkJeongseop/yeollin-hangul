@@ -54,6 +54,17 @@ iOS 는 이 DOM 을 문서 쪽 크기 PDF 로 만든 뒤 인쇄하거나 공유�
 파일 형식은 확장자를 먼저 보고, 없거나 다르면 서명(OLE, ZIP, `<HWPML`)으로 판정한다.
 메신저가 `application/octet-stream` 으로 넘긴 파일도 서명이 맞으면 연다.
 
+## 썸네일
+
+홈의 최근 문서 목록과 iOS 파일 앱 목록은 문서 첫 쪽 그림을 보여 준다. 한글이 저장할 때 문서에 넣어 둔 미리보기 그림
+(HWP 는 OLE 스트림 `PrvImage`, HWPX 는 ZIP 항목 `Preview/PrvImage.*`)을 `EmbeddedThumbnail` 이 꺼내 쓰고 엔진은 띄우지 않는다.
+같은 추출 코드가 iOS(`EmbeddedThumbnail.swift`)와 Android(`EmbeddedThumbnail.kt`)에 하나씩 있다.
+그림이 없는 문서는 기본 아이콘으로 보인다.
+
+- iOS 파일 앱: 썸네일 확장(`YeollinHangulThumbnail`)이 앱과 같은 코드를 쓴다.
+- Android 파일 앱: 넣을 수 없다. Android 는 앱이 파일 형식별 썸네일을 시스템에 내어 주는 장치가 없고,
+  삼성 내 파일도 썸네일을 만드는 형식(이미지·동영상·오디오·APK·PDF)이 앱 안에 고정돼 있다.
+
 ## 언어
 
 한국어와 영어를 지원한다. 기기 언어가 한국어면 한국어, 그 밖에는 영어로 보인다.
@@ -75,7 +86,7 @@ iOS 는 이 DOM 을 문서 쪽 크기 PDF 로 만든 뒤 인쇄하거나 공유�
 
 ## 아직 없는 것
 
-- iOS Quick Look 미리보기·썸네일 확장. alhangeul-macos 의 `RustBridge`/`RhwpCoreBridge` 를 iOS 타깃으로 옮겨 붙인다.
+- iOS Quick Look 미리보기 확장. 파일을 누르면 앱이 바로 열리므로 두지 않았다.
 - 모바일 터치 편집 UX(선택 핸들, 모바일 도구 모음). upstream studio 위에 웹 쪽 개선으로 얹는다.
   upstream 메뉴 막대와 도구 상자는 마우스 전제라 iOS 에서 두 번 눌러야 하는 곳이 있었고, `apps/web/src/touch-menu.ts` 가
   메뉴 제목·항목과 도구 상자·서식 도구 버튼의 탭을 한 번에 처리한다. 하위 메뉴(▸)를 펼치는 줄은 아직 브라우저 기본 동작에 맡긴다.

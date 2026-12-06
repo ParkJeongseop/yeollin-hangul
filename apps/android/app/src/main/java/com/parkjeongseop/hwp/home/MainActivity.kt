@@ -9,6 +9,7 @@ import android.view.Menu
 import android.view.MenuItem
 import android.view.View
 import android.view.ViewGroup
+import android.widget.ImageView
 import android.widget.TextView
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AlertDialog
@@ -16,6 +17,7 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.widget.Toolbar
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.parkjeongseop.hwp.R
@@ -27,7 +29,7 @@ import com.parkjeongseop.hwp.editor.EditorActivity
 /** 홈: 최근 문서, 열기, 새 문서. */
 class MainActivity : AppCompatActivity() {
     private lateinit var recents: RecentDocuments
-    private val adapter = RecentAdapter(::openRecent, ::confirmRemove)
+    private lateinit var adapter: RecentAdapter
 
     private val openDocument = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) {
@@ -41,6 +43,7 @@ class MainActivity : AppCompatActivity() {
         setContentView(R.layout.activity_main)
         setSupportActionBar(findViewById<Toolbar>(R.id.toolbar))
         recents = RecentDocuments(this)
+        adapter = RecentAdapter(ThumbnailLoader(this, lifecycleScope), ::openRecent, ::confirmRemove)
         findViewById<RecyclerView>(R.id.recent_list).apply {
             layoutManager = LinearLayoutManager(this@MainActivity)
             adapter = this@MainActivity.adapter
@@ -121,6 +124,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     private class RecentAdapter(
+        private val thumbnails: ThumbnailLoader,
         private val onOpen: (RecentDocument) -> Unit,
         private val onLongPress: (RecentDocument) -> Unit,
     ) : RecyclerView.Adapter<RecentAdapter.Holder>() {
@@ -133,7 +137,7 @@ class MainActivity : AppCompatActivity() {
         }
 
         override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): Holder =
-            Holder(LayoutInflater.from(parent.context).inflate(android.R.layout.simple_list_item_2, parent, false))
+            Holder(LayoutInflater.from(parent.context).inflate(R.layout.item_recent_list, parent, false))
 
         override fun getItemCount(): Int = items.size
 
@@ -141,6 +145,7 @@ class MainActivity : AppCompatActivity() {
             val item = items[position]
             holder.title.text = item.name
             holder.subtitle.text = DateUtils.getRelativeTimeSpanString(item.openedAt)
+            thumbnails.bind(holder.thumbnail, item)
             holder.itemView.setOnClickListener { onOpen(item) }
             holder.itemView.setOnLongClickListener {
                 onLongPress(item)
@@ -149,8 +154,9 @@ class MainActivity : AppCompatActivity() {
         }
 
         class Holder(view: View) : RecyclerView.ViewHolder(view) {
-            val title: TextView = view.findViewById(android.R.id.text1)
-            val subtitle: TextView = view.findViewById(android.R.id.text2)
+            val thumbnail: ImageView = view.findViewById(R.id.thumbnail)
+            val title: TextView = view.findViewById(R.id.title)
+            val subtitle: TextView = view.findViewById(R.id.subtitle)
         }
     }
 
