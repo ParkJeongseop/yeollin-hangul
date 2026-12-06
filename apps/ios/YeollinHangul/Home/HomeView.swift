@@ -27,13 +27,16 @@ struct HomeView: View {
                             Button {
                                 model.openRecent(item)
                             } label: {
-                                VStack(alignment: .leading, spacing: 2) {
-                                    Label(item.name, systemImage: "doc.text")
-                                        .foregroundStyle(.primary)
-                                    // 매초 다시 그리는 `.relative` 스타일 대신 고정 문자열을 쓴다(목록은 화면에 올 때마다 새로 그린다).
-                                    Text(item.openedAt.formatted(.relative(presentation: .named)))
-                                        .font(.caption)
-                                        .foregroundStyle(.secondary)
+                                HStack(spacing: 12) {
+                                    DocumentThumbnailView(item: item, resolve: recents.resolve)
+                                    VStack(alignment: .leading, spacing: 2) {
+                                        Text(item.name)
+                                            .foregroundStyle(.primary)
+                                        // 매초 다시 그리는 `.relative` 스타일 대신 고정 문자열을 쓴다(목록은 화면에 올 때마다 새로 그린다).
+                                        Text(item.openedAt.formatted(.relative(presentation: .named)))
+                                            .font(.caption)
+                                            .foregroundStyle(.secondary)
+                                    }
                                 }
                             }
                         }
