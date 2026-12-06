@@ -1,6 +1,6 @@
 {
   "name": "@yeollin/web",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "private": true,
   "description": "열린한글 웹 번들: upstream rhwp-studio + 네이티브 브리지 플러그인",
   "license": "MIT",

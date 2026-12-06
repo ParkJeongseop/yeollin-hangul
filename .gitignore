@@ -29,6 +29,7 @@ apps/android/.idea/
 *.iml
 *.keystore
 *.jks
+apps/android/keystore.properties
 
 # 로컬 빌드 로그
 *.log

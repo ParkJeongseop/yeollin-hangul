@@ -19,6 +19,13 @@ enum UITestSupport {
         #endif
     }
 
+    /// "1" 이면 화면 아래 진단 표시를 숨긴다(스토어 스크린샷용). 상태 파일 기록은 그대로 한다.
+    static let hideDiagnosticsEnvironmentKey = "YEOLLIN_UITEST_HIDE_DIAGNOSTICS"
+
+    static var showsDiagnostics: Bool {
+        isEnabled && ProcessInfo.processInfo.environment[hideDiagnosticsEnvironmentKey] != "1"
+    }
+
     static var hidesWebAccessibility: Bool {
         isEnabled && ProcessInfo.processInfo.environment[hideWebAccessibilityEnvironmentKey] == "1"
     }

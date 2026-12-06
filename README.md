@@ -38,7 +38,8 @@
 | `apps/web` | upstream rhwp-studio + 열린한글 플러그인 + 네이티브 브리지 |
 | `apps/ios` | SwiftUI + WKWebView 앱 (XcodeGen) |
 | `apps/android` | Kotlin + WebView 앱 (Gradle) |
-| `docs` | [아키텍처](docs/ARCHITECTURE.md), [브리지 프로토콜](docs/BRIDGE.md), [upstream 경계](docs/UPSTREAM.md), [개발하기](docs/DEVELOPMENT.md) |
+| `docs` | [아키텍처](docs/ARCHITECTURE.md), [브리지 프로토콜](docs/BRIDGE.md), [upstream 경계](docs/UPSTREAM.md), [개발하기](docs/DEVELOPMENT.md), [출시 절차](docs/RELEASE.md), [개인정보 처리방침](docs/PRIVACY.md) |
+| `store` | 스토어 등록 문구·양식 답변, 릴리스 노트, 스크린샷 |
 
 편집 화면과 문서 엔진은 upstream 을 그대로 쓰고, 이 저장소는 OS 기능을 잇는 얇은 층만 소유합니다.
 PC 판에 해당하는 [HOP](https://github.com/golbin/hop) 과 macOS 앱 [알한글](https://github.com/postmelee/alhangeul-macos) 의 구조를 참고했습니다.

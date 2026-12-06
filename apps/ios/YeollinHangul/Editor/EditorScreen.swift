@@ -62,7 +62,7 @@ struct EditorScreen: View {
                     Button("취소", role: .cancel) {}
                 }
                 .overlay(alignment: .bottomLeading) {
-                    if UITestSupport.isEnabled {
+                    if UITestSupport.showsDiagnostics {
                         Text(controller.diagnosticsText)
                             .font(.caption2.monospaced())
                             .padding(4)
