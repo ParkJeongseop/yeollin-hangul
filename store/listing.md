@@ -169,7 +169,7 @@ Thank you for reviewing.
 
 앱 번들의 `PrivacyInfo.xcprivacy` 와 같은 내용이다: 추적 없음, 수집 데이터 없음, 필수 사유 API 는 UserDefaults(CA92.1, 최근 문서 목록) 하나.
 
-수출 규정(암호화): Info.plist 에 `ITSAppUsesNonExemptEncryption = false` 로 되어 있다. rhwp 는 암호가 걸린 문서를 열고 저장할 때 AES 를 쓰므로, 제출 전에 App Store Connect 의 암호화 질문에서 면제 대상이 맞는지 직접 확인한다.
+수출 규정(암호화): Info.plist 에 `ITSAppUsesNonExemptEncryption` 키를 두지 않고, 빌드를 올릴 때마다 App Store Connect(TestFlight 빌드 목록의 "관리")에서 설문에 답한다. rhwp 가 암호 걸린 문서를 열고 저장할 때 자체 AES 구현(`aes`, `pbkdf2`)을 쓰므로 "Apple 운영 체제 내 암호화를 대체하거나 이와 병행하여 사용하는 표준 암호화 알고리즘"을 고르고, 프랑스 배포는 "아니요"로 답한다. 프랑스는 암호화 신고 승인서가 있어야 해서 판매 지역에서 뺐다. 키를 `true` 로 넣으면 문서 코드가 없어 업로드가 거절된다.
 
 ---
 

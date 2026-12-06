@@ -61,9 +61,13 @@ xcodebuild -project YeollinHangul.xcodeproj -scheme YeollinHangul -configuration
 ```
 
 1. App Store Connect 에서 앱을 새로 만든다(번들 ID 등록 포함).
-2. 아카이브를 Xcode Organizer 또는 `xcodebuild -exportArchive` + `xcrun altool --upload-app` 으로 올린다.
-3. 앱 개인정보, 연령 등급, 암호화 질문을 `store/listing.md` 의 답으로 채운다.
-4. `store/ios/` 의 스크린샷을 올리고 TestFlight 로 먼저 확인한 뒤 심사에 제출한다.
+2. 아카이브를 Xcode Organizer 또는 `xcodebuild -exportArchive`(ExportOptions 의 `destination` 을 `upload` 로)로 올린다.
+   서명은 Xcode 에 로그인된 계정으로 한다. API 키에는 클라우드 서명 권한이 없어 `-authenticationKey…` 로는 실패한다.
+3. 문구·카테고리·연령 등급·심사 노트·스크린샷·빌드 연결은 `store/scripts/asc_release.py` 로 한다
+   (`metadata`, `screenshots`, `prepare`, `submit`). API 키는 `~/.appstoreconnect` 에 둔다.
+4. 앱 개인정보(수집 안 함)는 API 가 없어 App Store Connect 화면에서 답하고 게시한다.
+5. 중국 본토(보안 평가·AIGC 신고·ICP 번호)와 프랑스(암호화 신고 승인서)는 판매 지역에서 뺐다.
+6. 새 빌드는 올릴 때마다 TestFlight 빌드 목록에서 암호화 설문에 답한다(`store/listing.md` 의 메모). 답한 뒤 심사에 제출한다.
 
 ## 스크린샷
 
