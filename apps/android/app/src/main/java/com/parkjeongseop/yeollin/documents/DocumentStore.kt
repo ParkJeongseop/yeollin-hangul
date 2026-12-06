@@ -1,5 +1,6 @@
 package com.parkjeongseop.yeollin.documents
 
+import com.parkjeongseop.yeollin.R
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
@@ -22,15 +23,15 @@ object DocumentStore {
 
     fun load(context: Context, uri: Uri): LoadedDocument {
         val resolver = context.contentResolver
-        val rawName = displayName(context, uri) ?: uri.lastPathSegment?.substringAfterLast('/') ?: "문서"
+        val rawName = displayName(context, uri) ?: uri.lastPathSegment?.substringAfterLast('/') ?: context.getString(R.string.default_document_name)
         val size = runCatching {
             resolver.openAssetFileDescriptor(uri, "r")?.use { it.length }
         }.getOrNull() ?: -1L
-        if (size > MAX_BYTES) throw DocumentException("파일이 너무 큽니다.")
+        if (size > MAX_BYTES) throw DocumentException(context.getString(R.string.error_file_too_large))
         val bytes = resolver.openInputStream(uri)?.use { it.readBytes() }
-            ?: throw DocumentException("$rawName 파일을 읽을 수 없습니다.")
+            ?: throw DocumentException(context.getString(R.string.error_file_unreadable, rawName))
         val format = DocumentFormat.detect(rawName, bytes)
-        if (format == DocumentFormat.UNKNOWN) throw DocumentException("$rawName 은(는) HWP/HWPX/HML 문서가 아닙니다.")
+        if (format == DocumentFormat.UNKNOWN) throw DocumentException(context.getString(R.string.error_not_hwp, rawName))
         val extensionMatches = rawName.substringAfterLast('.', "").equals(format.extension, ignoreCase = true)
         val canSaveInPlace = format.isSavable && extensionMatches && canWrite(context, uri)
         return LoadedDocument(
@@ -41,7 +42,7 @@ object DocumentStore {
 
     fun write(context: Context, uri: Uri, bytes: ByteArray) {
         val stream = context.contentResolver.openOutputStream(uri, "wt")
-            ?: throw DocumentException("저장 위치를 열 수 없습니다.")
+            ?: throw DocumentException(context.getString(R.string.error_save_location))
         stream.use { it.write(bytes) }
     }
 

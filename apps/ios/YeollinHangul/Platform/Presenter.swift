@@ -26,7 +26,7 @@ enum Presenter {
     static func alert(title: String, message: String?) async {
         await withCheckedContinuation { (continuation: CheckedContinuation<Void, Never>) in
             let alert = UIAlertController(title: title, message: message, preferredStyle: .alert)
-            alert.addAction(UIAlertAction(title: "확인", style: .default) { _ in continuation.resume() })
+            alert.addAction(UIAlertAction(title: String(localized: "확인"), style: .default) { _ in continuation.resume() })
             present(alert)
         }
     }
@@ -34,7 +34,7 @@ enum Presenter {
     static func confirm(title: String, message: String?, confirmTitle: String, destructive: Bool = false) async -> Bool {
         await withCheckedContinuation { continuation in
             let alert = UIAlertController(title: title, message: message, preferredStyle: .alert)
-            alert.addAction(UIAlertAction(title: "취소", style: .cancel) { _ in continuation.resume(returning: false) })
+            alert.addAction(UIAlertAction(title: String(localized: "취소"), style: .cancel) { _ in continuation.resume(returning: false) })
             alert.addAction(UIAlertAction(title: confirmTitle, style: destructive ? .destructive : .default) { _ in
                 continuation.resume(returning: true)
             })
@@ -50,7 +50,7 @@ enum TemporaryFiles {
             .appendingPathComponent("outgoing-\(UUID().uuidString)", isDirectory: true)
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         let safeName = fileName.replacingOccurrences(of: "/", with: "_")
-        let url = folder.appendingPathComponent(safeName.isEmpty ? "문서" : safeName)
+        let url = folder.appendingPathComponent(safeName.isEmpty ? String(localized: "문서") : safeName)
         try data.write(to: url, options: .atomic)
         return url
     }

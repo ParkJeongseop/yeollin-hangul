@@ -7,9 +7,9 @@ enum DocumentError: LocalizedError {
 
     var errorDescription: String? {
         switch self {
-        case .unreadable(let name): return "\(name) 파일을 읽을 수 없습니다."
-        case .unsupported(let name): return "\(name) 은(는) HWP/HWPX/HML 문서가 아닙니다."
-        case .writeFailed(let detail): return "파일을 저장하지 못했습니다. \(detail)"
+        case .unreadable(let name): return String(localized: "\(name) 파일을 읽을 수 없습니다.")
+        case .unsupported(let name): return String(localized: "\(name) 은(는) HWP/HWPX/HML 문서가 아닙니다.")
+        case .writeFailed(let detail): return String(localized: "파일을 저장하지 못했습니다. \(detail)")
         }
     }
 }

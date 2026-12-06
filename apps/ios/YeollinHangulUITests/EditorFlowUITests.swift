@@ -221,7 +221,8 @@ final class EditorFlowUITests: XCTestCase {
 
     private func launch(document sample: String?, as stagedName: String? = nil, hideWebAccessibility: Bool = true) throws {
         app = XCUIApplication()
-        app.launchArguments += ["-YeollinUITest"]
+        // 화면 문구로 버튼을 찾으므로 기기 언어와 상관없이 한국어로 띄운다.
+        app.launchArguments += ["-YeollinUITest", "-AppleLanguages", "(ko)", "-AppleLocale", "ko_KR"]
         try FileManager.default.createDirectory(at: Self.stateDirectory, withIntermediateDirectories: true)
         statePath = Self.stateDirectory.appendingPathComponent("\(name.filter { $0.isLetter || $0.isNumber }).txt").path
         try? FileManager.default.removeItem(atPath: statePath)

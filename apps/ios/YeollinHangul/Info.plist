@@ -3,7 +3,7 @@
 <plist version="1.0">
 <dict>
 	<key>CFBundleDevelopmentRegion</key>
-	<string>ko</string>
+	<string>en</string>
 	<key>CFBundleDisplayName</key>
 	<string>열린한글</string>
 	<key>CFBundleExecutable</key>
@@ -51,9 +51,9 @@
 	<key>UIFileSharingEnabled</key>
 	<true/>
 	<key>NSCameraUsageDescription</key>
-	<string>문서에 넣을 사진을 촬영할 때 카메라를 사용합니다.</string>
+	<string>The camera is used to take a photo to insert into your document.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
-	<string>문서에 넣을 사진을 고를 때 사진 보관함을 사용합니다.</string>
+	<string>The photo library is used to choose a photo to insert into your document.</string>
 	<key>CFBundleDocumentTypes</key>
 	<array>
 		<dict>

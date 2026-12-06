@@ -91,7 +91,7 @@ class MainActivity : AppCompatActivity() {
             refresh()
             AlertDialog.Builder(this)
                 .setTitle(R.string.open_failed_title)
-                .setMessage("${item.name}에 다시 접근할 수 없습니다. 파일을 다시 열어 주세요.")
+                .setMessage(getString(R.string.recent_access_lost, item.name))
                 .setPositiveButton(R.string.ok, null)
                 .show()
             return
@@ -102,8 +102,8 @@ class MainActivity : AppCompatActivity() {
     private fun confirmRemove(item: RecentDocument) {
         AlertDialog.Builder(this)
             .setTitle(item.name)
-            .setMessage("최근 문서 목록에서 지울까요? 파일은 지워지지 않습니다.")
-            .setPositiveButton("지우기") { _, _ ->
+            .setMessage(R.string.recent_remove_message)
+            .setPositiveButton(R.string.action_remove) { _, _ ->
                 recents.remove(item.uri)
                 refresh()
             }

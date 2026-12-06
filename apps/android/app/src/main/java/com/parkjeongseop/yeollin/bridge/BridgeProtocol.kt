@@ -25,7 +25,7 @@ data class InboundMessage(
 
 class BridgeException(val code: String, message: String) : Exception(message) {
     companion object {
-        fun cancelled() = BridgeException("cancelled", "사용자가 취소했습니다.")
+        fun cancelled() = BridgeException("cancelled", "cancelled")
         fun failed(message: String) = BridgeException("failed", message)
     }
 }

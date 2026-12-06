@@ -49,7 +49,7 @@ final class EditorController: NSObject, ObservableObject, Identifiable {
 
         switch source {
         case .file(let document): title = document.fileName
-        case .new: title = "새 문서"
+        case .new: title = String(localized: "새 문서")
         }
         super.init()
 
@@ -64,14 +64,16 @@ final class EditorController: NSObject, ObservableObject, Identifiable {
         if UITestSupport.hidesWebAccessibility {
             // WebView 를 하나의 접근성 요소로 만들어 웹 내용(원격 접근성 트리)을 스냅샷에서 뺀다.
             webView.isAccessibilityElement = true
-            webView.accessibilityLabel = "편집기"
+            webView.accessibilityLabel = String(localized: "편집기")
         }
     }
 
     func loadIfNeeded() {
         guard !loaded else { return }
         loaded = true
-        var items = [("chrome", "embed")]
+        // 편집기 언어는 앱 화면 언어를 따른다(한국어면 ko, 아니면 en). upstream 은 기기 언어를 스스로 따르지 않는다.
+        let language = Bundle.main.preferredLocalizations.first?.hasPrefix("ko") == true ? "ko" : "en"
+        var items = [("chrome", "embed"), ("lang", language)]
         if case .file(let document) = source {
             let token = schemeHandler.register(document: document.data)
             items.append(("url", "\(BridgeProtocol.scheme)://\(BridgeProtocol.host)\(BridgeProtocol.documentPathPrefix)\(token)"))
@@ -171,7 +173,7 @@ final class EditorController: NSObject, ObservableObject, Identifiable {
                 respond(id, result)
                 lastResult = "\(method):\(result.completed ? "completed" : "dismissed")"
             default:
-                throw BridgeError.failed("지원하지 않는 요청입니다: \(method)")
+                throw BridgeError.failed(String(localized: "지원하지 않는 요청입니다: \(method)"))
             }
         } catch let error as BridgeError {
             if method == "document.save" { closeAfterSave = false }
@@ -209,7 +211,7 @@ final class EditorController: NSObject, ObservableObject, Identifiable {
 
     private func save(_ params: SaveParams) async throws -> SaveResult {
         guard let bytes = Data(base64Encoded: params.data) else {
-            throw BridgeError.failed("저장할 문서 데이터가 손상되었습니다.")
+            throw BridgeError.failed(String(localized: "저장할 문서 데이터가 손상되었습니다."))
         }
         isBusy = true
         defer { isBusy = false }
@@ -218,9 +220,9 @@ final class EditorController: NSObject, ObservableObject, Identifiable {
            document.canSaveInPlace, document.format.rawValue == params.format {
             if params.contentLoss.count > 0 || params.dropsPassword {
                 let confirmed = await Presenter.confirm(
-                    title: "원본 파일에 덮어쓸까요?",
+                    title: String(localized: "원본 파일에 덮어쓸까요?"),
                     message: Self.overwriteWarning(params),
-                    confirmTitle: "덮어쓰기",
+                    confirmTitle: String(localized: "덮어쓰기"),
                     destructive: true
                 )
                 guard confirmed else { throw BridgeError.cancelled }
@@ -232,9 +234,9 @@ final class EditorController: NSObject, ObservableObject, Identifiable {
 
         if params.dropsPassword {
             let confirmed = await Presenter.confirm(
-                title: "암호 없이 저장",
-                message: "저장한 파일에는 원본 문서의 암호가 적용되지 않습니다.",
-                confirmTitle: "계속"
+                title: String(localized: "암호 없이 저장"),
+                message: String(localized: "저장한 파일에는 원본 문서의 암호가 적용되지 않습니다."),
+                confirmTitle: String(localized: "계속")
             )
             guard confirmed else { throw BridgeError.cancelled }
         }
@@ -248,7 +250,7 @@ final class EditorController: NSObject, ObservableObject, Identifiable {
             onDocumentSaved?(reopened.url)
         }
         if params.contentLoss.count > 0, let notice = params.contentLoss.notice {
-            await Presenter.alert(title: "일부 내용을 보존하지 못했습니다", message: notice)
+            await Presenter.alert(title: String(localized: "일부 내용을 보존하지 못했습니다"), message: notice)
         }
         return SaveResult(
             saved: true,
@@ -259,7 +261,7 @@ final class EditorController: NSObject, ObservableObject, Identifiable {
 
     private func share(_ params: ShareParams) async throws -> CompletedResult {
         guard let bytes = Data(base64Encoded: params.data) else {
-            throw BridgeError.failed("공유할 문서 데이터가 손상되었습니다.")
+            throw BridgeError.failed(String(localized: "공유할 문서 데이터가 손상되었습니다."))
         }
         let outgoing = try TemporaryFiles.write(bytes, named: params.fileName)
         return CompletedResult(completed: await SharePresenter.share(fileURL: outgoing))
@@ -309,18 +311,18 @@ final class EditorController: NSObject, ObservableObject, Identifiable {
         do {
             return try JSONDecoder().decode(InboundParams<P>.self, from: data).params
         } catch {
-            throw BridgeError.failed("잘못된 브리지 요청입니다.")
+            throw BridgeError.failed(String(localized: "잘못된 브리지 요청입니다."))
         }
     }
 
     private static func overwriteWarning(_ params: SaveParams) -> String {
         var lines: [String] = []
-        if params.dropsPassword { lines.append("원본 문서의 암호가 적용되지 않은 상태로 저장됩니다.") }
+        if params.dropsPassword { lines.append(String(localized: "원본 문서의 암호가 적용되지 않은 상태로 저장됩니다.")) }
         if params.contentLoss.count > 0 {
-            lines.append("이 형식으로 저장하면 \(params.contentLoss.count)건의 내용을 보존하지 못합니다.")
+            lines.append(String(localized: "이 형식으로 저장하면 \(params.contentLoss.count)건의 내용을 보존하지 못합니다."))
             if let notice = params.contentLoss.notice { lines.append(notice) }
         }
-        lines.append("원본을 지키려면 취소한 뒤 다른 이름으로 저장하세요.")
+        lines.append(String(localized: "원본을 지키려면 취소한 뒤 다른 이름으로 저장하세요."))
         return lines.joined(separator: "\n\n")
     }
 
@@ -359,23 +361,23 @@ extension EditorController: WKNavigationDelegate, WKUIDelegate {
         log.error("WebContent 프로세스가 종료되어 문서를 다시 엽니다.")
         loaded = false
         loadIfNeeded()
-        Task { await Presenter.alert(title: "편집기를 다시 열었습니다", message: "메모리가 부족해 편집기가 종료되었습니다. 저장하지 않은 변경 사항은 사라졌을 수 있습니다.") }
+        Task { await Presenter.alert(title: String(localized: "편집기를 다시 열었습니다"), message: String(localized: "메모리가 부족해 편집기가 종료되었습니다. 저장하지 않은 변경 사항은 사라졌을 수 있습니다.")) }
     }
 
     func webView(_ webView: WKWebView, runJavaScriptAlertPanelWithMessage message: String, initiatedByFrame frame: WKFrameInfo) async {
-        await Presenter.alert(title: "열린한글", message: message)
+        await Presenter.alert(title: String(localized: "열린한글"), message: message)
     }
 
     func webView(_ webView: WKWebView, runJavaScriptConfirmPanelWithMessage message: String, initiatedByFrame frame: WKFrameInfo) async -> Bool {
-        await Presenter.confirm(title: "열린한글", message: message, confirmTitle: "확인")
+        await Presenter.confirm(title: String(localized: "열린한글"), message: message, confirmTitle: String(localized: "확인"))
     }
 
     func webView(_ webView: WKWebView, runJavaScriptTextInputPanelWithPrompt prompt: String, defaultText: String?, initiatedByFrame frame: WKFrameInfo) async -> String? {
         await withCheckedContinuation { continuation in
-            let alert = UIAlertController(title: "열린한글", message: prompt, preferredStyle: .alert)
+            let alert = UIAlertController(title: String(localized: "열린한글"), message: prompt, preferredStyle: .alert)
             alert.addTextField { $0.text = defaultText }
-            alert.addAction(UIAlertAction(title: "취소", style: .cancel) { _ in continuation.resume(returning: nil) })
-            alert.addAction(UIAlertAction(title: "확인", style: .default) { _ in
+            alert.addAction(UIAlertAction(title: String(localized: "취소"), style: .cancel) { _ in continuation.resume(returning: nil) })
+            alert.addAction(UIAlertAction(title: String(localized: "확인"), style: .default) { _ in
                 continuation.resume(returning: alert.textFields?.first?.text ?? "")
             })
             Presenter.present(alert)

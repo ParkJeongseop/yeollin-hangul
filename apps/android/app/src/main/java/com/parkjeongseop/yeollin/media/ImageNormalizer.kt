@@ -1,5 +1,6 @@
 package com.parkjeongseop.yeollin.media
 
+import com.parkjeongseop.yeollin.R
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
@@ -28,11 +29,11 @@ object ImageNormalizer {
     fun load(context: Context, uri: Uri, fromCamera: Boolean): PickedImage {
         val resolver = context.contentResolver
         val mime = resolver.getType(uri)?.lowercase()
-        val baseName = (DocumentStore.displayName(context, uri) ?: "사진").substringBeforeLast('.').ifBlank { "사진" }
+        val baseName = (DocumentStore.displayName(context, uri) ?: context.getString(R.string.default_photo_name)).substringBeforeLast('.').ifBlank { context.getString(R.string.default_photo_name) }
         val ext = SUPPORTED[mime]
         if (!fromCamera && mime != null && ext != null) {
             val bytes = resolver.openInputStream(uri)?.use { it.readBytes() }
-                ?: throw IllegalStateException("이미지를 읽을 수 없습니다.")
+                ?: throw IllegalStateException(context.getString(R.string.error_image_unreadable))
             return PickedImage("$baseName.$ext", mime, bytes)
         }
         val bitmap = decodeUpright(context, uri)
@@ -49,6 +50,6 @@ object ImageNormalizer {
             }
         } else {
             context.contentResolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it) }
-                ?: throw IllegalStateException("이미지를 읽을 수 없습니다.")
+                ?: throw IllegalStateException(context.getString(R.string.error_image_unreadable))
         }
 }

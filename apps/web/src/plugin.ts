@@ -32,6 +32,7 @@ import {
 import { preparePrintDocument } from './print-document';
 import { installTouchMenu } from './touch-menu';
 import { installFontPromptAutoAnswer } from './font-prompt';
+import { msg } from './messages';
 
 /** upstream `main.ts` 의 플러그인 allowlist 가 받아 주는 id. docs/UPSTREAM.md 참고. */
 export const STUDIO_PLUGIN_SLOT_ID = 'hwpctrl';
@@ -142,13 +143,13 @@ class YeollinHost {
     });
 
     const commands: Array<{ id: `ext:${string}`; label: string; run: (services: CommandServices) => Promise<void> }> = [
-      { id: COMMAND_IDS.save, label: '저장', run: (s) => this.save(s, 'save') },
-      { id: COMMAND_IDS.saveAs, label: '다른 이름으로 저장', run: (s) => this.save(s, 'saveAs') },
-      { id: COMMAND_IDS.saveAsHwp, label: 'HWP로 저장', run: (s) => this.save(s, 'saveAs', 'hwp') },
-      { id: COMMAND_IDS.saveAsHwpx, label: 'HWPX로 저장', run: (s) => this.save(s, 'saveAs', 'hwpx') },
-      { id: COMMAND_IDS.share, label: '공유', run: (s) => this.share(s) },
-      { id: COMMAND_IDS.exportPdf, label: 'PDF로 내보내기', run: (s) => this.print(s, 'pdf') },
-      { id: COMMAND_IDS.print, label: '인쇄', run: (s) => this.print(s, 'print') },
+      { id: COMMAND_IDS.save, label: msg('save'), run: (s) => this.save(s, 'save') },
+      { id: COMMAND_IDS.saveAs, label: msg('saveAs'), run: (s) => this.save(s, 'saveAs') },
+      { id: COMMAND_IDS.saveAsHwp, label: msg('saveAsHwp'), run: (s) => this.save(s, 'saveAs', 'hwp') },
+      { id: COMMAND_IDS.saveAsHwpx, label: msg('saveAsHwpx'), run: (s) => this.save(s, 'saveAs', 'hwpx') },
+      { id: COMMAND_IDS.share, label: msg('share'), run: (s) => this.share(s) },
+      { id: COMMAND_IDS.exportPdf, label: msg('exportPdf'), run: (s) => this.print(s, 'pdf') },
+      { id: COMMAND_IDS.print, label: msg('print'), run: (s) => this.print(s, 'print') },
     ];
 
     for (const command of commands) {
@@ -170,7 +171,7 @@ class YeollinHost {
 
   private async exclusive(task: () => Promise<void>): Promise<void> {
     if (this.session.busy) {
-      showToast({ message: '이전 작업이 끝난 뒤 다시 시도하세요.', durationMs: 2500 });
+      showToast({ message: msg('busy'), durationMs: 2500 });
       return;
     }
     this.session.busy = true;
@@ -180,7 +181,7 @@ class YeollinHost {
       if (error instanceof BridgeRequestError && error.cancelled) return;
       const message = error instanceof Error ? error.message : String(error);
       console.error('[yeollin]', error);
-      showToast({ message: `작업을 마치지 못했습니다: ${message}`, durationMs: 6000 });
+      showToast({ message: msg('failed', { detail: message }), durationMs: 6000 });
       this.bridge.notify('app.log', { level: 'error', message });
     } finally {
       this.session.busy = false;
@@ -213,7 +214,7 @@ class YeollinHost {
     if (typeof result.canSaveInPlace === 'boolean') this.session.canSaveInPlace = result.canSaveInPlace;
     await studioGlobal()?.notifySaved(savedName);
     services.refreshDocumentStatus();
-    showToast({ message: `${savedName} 저장됨`, durationMs: 2500 });
+    showToast({ message: msg('saved', { name: savedName }), durationMs: 2500 });
     this.publishState();
   }
 
@@ -329,7 +330,7 @@ class YeollinHost {
       if (this.services?.getInputHandler()) {
         // 새 문서는 아직 파일이 없다. 첫 저장은 항상 다른 이름으로 저장이다.
         // 문서 교체 알림(publishState)보다 먼저 세션을 맞춘다.
-        this.session.fileName = this.session.fileName || '새 문서.hwp';
+        this.session.fileName = this.session.fileName || msg('newDocumentName');
         this.session.targetFormat = null;
         this.session.canSaveInPlace = false;
         this.host.createBlankDocument();
@@ -337,7 +338,7 @@ class YeollinHost {
       }
       await delay(READY_POLL_MS);
     }
-    showToast({ message: '편집기를 준비하지 못했습니다. 화면을 닫고 다시 시도하세요.', durationMs: 0 });
+    showToast({ message: msg('editorNotReady'), durationMs: 0 });
   }
 }
 
@@ -349,10 +350,10 @@ function measureImage(bytes: Uint8Array, mimeType: string): Promise<{ width: num
       if (image.naturalWidth > 0 && image.naturalHeight > 0) {
         resolve({ width: image.naturalWidth, height: image.naturalHeight });
       } else {
-        reject(new Error('이미지 크기를 확인할 수 없습니다.'));
+        reject(new Error(msg('imageSizeUnknown')));
       }
     };
-    image.onerror = () => reject(new Error('이 이미지 파일을 읽지 못했습니다.'));
+    image.onerror = () => reject(new Error(msg('imageUnreadable')));
     image.src = url;
   }).finally(() => URL.revokeObjectURL(url));
 }
@@ -373,7 +374,7 @@ function flushPagination(services: CommandServices, reason: string): void {
   if (!handler) return;
   handler.flushDeferredPaginationIfNeeded(reason);
   if (handler.hasDeferredPaginationPending()) {
-    throw new Error(`출력 전 쪽 나누기를 끝내지 못했습니다 (${reason})`);
+    throw new Error(msg('paginationFailed', { detail: reason }));
   }
 }
 

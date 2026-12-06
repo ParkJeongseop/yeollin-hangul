@@ -189,6 +189,8 @@ class EditorActivity : AppCompatActivity() {
             .authority(BridgeProtocol.ASSET_HOST)
             .path("${BridgeProtocol.WEB_PATH}index.html")
             .appendQueryParameter("chrome", "embed")
+            // 편집기 언어: 기기 언어가 한국어면 ko, 아니면 en. upstream 은 기기 언어를 스스로 따르지 않는다.
+            .appendQueryParameter("lang", if (resources.configuration.locales[0].language == "ko") "ko" else "en")
         val current = document
         if (bytes != null && current != null) {
             val token = UUID.randomUUID().toString()
@@ -206,7 +208,7 @@ class EditorActivity : AppCompatActivity() {
     @SuppressLint("SetJavaScriptEnabled")
     private fun configureWebView(): Boolean {
         if (!WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER)) {
-            showAlert(getString(R.string.open_failed_title), "Android System WebView 를 업데이트한 뒤 다시 시도하세요.")
+            showAlert(getString(R.string.open_failed_title), getString(R.string.error_webview_outdated))
             finish()
             return false
         }
@@ -245,7 +247,7 @@ class EditorActivity : AppCompatActivity() {
 
             override fun onRenderProcessGone(view: WebView, detail: RenderProcessGoneDetail): Boolean {
                 Log.e(TAG, "WebView 렌더러 종료 (crash=${detail.didCrash()})")
-                showAlert("편집기가 종료되었습니다", "메모리가 부족해 편집기가 종료되었습니다. 문서를 다시 열어 주세요.")
+                showAlert(getString(R.string.editor_crashed_title), getString(R.string.editor_crashed_message))
                 finish()
                 return true
             }
@@ -340,7 +342,7 @@ class EditorActivity : AppCompatActivity() {
                 "document.share" -> send(BridgeCodec.response(id, share(ShareRequest.from(message.params))))
                 "document.print", "document.exportPdf" -> send(BridgeCodec.response(id, print(PrintRequest.from(message.params))))
                 "media.pickImage" -> send(BridgeCodec.response(id, pickImage()))
-                else -> throw BridgeException.failed("지원하지 않는 요청입니다: ${message.method}")
+                else -> throw BridgeException.failed(getString(R.string.error_unsupported_request, message.method))
             }
         } catch (error: BridgeException) {
             if (message.method == "document.save") closeAfterSave = false
@@ -386,14 +388,14 @@ class EditorActivity : AppCompatActivity() {
         val current = document
         if (request.mode == "save" && current != null && current.canSaveInPlace && current.format.extension == request.format) {
             if (request.contentLoss.count > 0 || request.dropsPassword) {
-                val confirmed = confirm("원본 파일에 덮어쓸까요?", overwriteWarning(request), "덮어쓰기")
+                val confirmed = confirm(getString(R.string.overwrite_title), overwriteWarning(request), getString(R.string.action_overwrite))
                 if (!confirmed) throw BridgeException.cancelled()
             }
             withContext(Dispatchers.IO) { DocumentStore.write(this@EditorActivity, current.uri, bytes) }
             return saveResult(current.fileName, true)
         }
 
-        if (request.dropsPassword && !confirm("암호 없이 저장", "저장한 파일에는 원본 문서의 암호가 적용되지 않습니다.", "계속")) {
+        if (request.dropsPassword && !confirm(getString(R.string.save_without_password_title), getString(R.string.save_without_password_message), getString(R.string.action_continue))) {
             throw BridgeException.cancelled()
         }
         val format = DocumentFormat.fromExtension(request.format) ?: DocumentFormat.HWP
@@ -408,7 +410,7 @@ class EditorActivity : AppCompatActivity() {
         isNewDocument = false
         RecentDocuments(this).record(target, savedName)
         if (request.contentLoss.count > 0) {
-            showAlert("일부 내용을 보존하지 못했습니다", request.contentLoss.notice ?: "${request.contentLoss.count}건의 내용을 보존하지 못했습니다.")
+            showAlert(getString(R.string.content_loss_title), request.contentLoss.notice ?: getString(R.string.content_loss_count, request.contentLoss.count))
         }
         return saveResult(savedName, true)
     }
@@ -462,7 +464,7 @@ class EditorActivity : AppCompatActivity() {
             }
         } catch (_: ActivityNotFoundException) {
             pendingImage = null
-            throw BridgeException.failed("사진을 고를 앱을 찾지 못했습니다.")
+            throw BridgeException.failed(getString(R.string.error_no_photo_app))
         }
         val uri = deferred.await() ?: throw BridgeException.cancelled()
         val picked = withContext(Dispatchers.IO) {
@@ -476,12 +478,12 @@ class EditorActivity : AppCompatActivity() {
 
     private suspend fun chooseImageSource(): ImageSource? = suspendCancellableCoroutine { continuation ->
         val sources = buildList {
-            add(ImageSource.LIBRARY to "사진 보관함")
-            if (packageManager.hasSystemFeature(PackageManager.FEATURE_CAMERA_ANY)) add(ImageSource.CAMERA to "사진 찍기")
-            add(ImageSource.FILES to "파일에서 선택")
+            add(ImageSource.LIBRARY to getString(R.string.image_source_library))
+            if (packageManager.hasSystemFeature(PackageManager.FEATURE_CAMERA_ANY)) add(ImageSource.CAMERA to getString(R.string.image_source_camera))
+            add(ImageSource.FILES to getString(R.string.image_source_files))
         }
         val dialog = AlertDialog.Builder(this)
-            .setTitle("그림 넣기")
+            .setTitle(R.string.image_source_title)
             .setItems(sources.map { it.second }.toTypedArray()) { _, which ->
                 if (continuation.isActive) continuation.resume(sources[which].first)
             }
@@ -501,23 +503,23 @@ class EditorActivity : AppCompatActivity() {
 
     private fun writeOutgoing(fileName: String, bytes: ByteArray): File {
         val folder = File(cacheDir, "outgoing/${UUID.randomUUID()}").apply { mkdirs() }
-        val safeName = fileName.replace('/', '_').ifBlank { "문서" }
+        val safeName = fileName.replace('/', '_').ifBlank { getString(R.string.default_document_name) }
         return File(folder, safeName).apply { writeBytes(bytes) }
     }
 
     private fun decodeBase64(value: String): ByteArray = try {
         Base64.getDecoder().decode(value)
     } catch (_: IllegalArgumentException) {
-        throw BridgeException.failed("문서 데이터가 손상되었습니다.")
+        throw BridgeException.failed(getString(R.string.error_document_corrupt))
     }
 
     private fun overwriteWarning(request: SaveRequest): String = buildList {
-        if (request.dropsPassword) add("원본 문서의 암호가 적용되지 않은 상태로 저장됩니다.")
+        if (request.dropsPassword) add(getString(R.string.overwrite_drops_password))
         if (request.contentLoss.count > 0) {
-            add("이 형식으로 저장하면 ${request.contentLoss.count}건의 내용을 보존하지 못합니다.")
+            add(getString(R.string.overwrite_content_loss, request.contentLoss.count))
             request.contentLoss.notice?.let(::add)
         }
-        add("원본을 지키려면 취소한 뒤 다른 이름으로 저장하세요.")
+        add(getString(R.string.overwrite_keep_original))
     }.joinToString("\n\n")
 
     // endregion

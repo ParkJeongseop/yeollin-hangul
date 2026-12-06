@@ -28,9 +28,9 @@ final class AppModel: ObservableObject {
         if let editor, editor.dirty {
             Task {
                 let replace = await Presenter.confirm(
-                    title: "저장하지 않은 변경 사항이 있습니다",
-                    message: "\(editor.title)의 변경 사항을 버리고 \(url.lastPathComponent)을(를) 열까요?",
-                    confirmTitle: "버리고 열기",
+                    title: String(localized: "저장하지 않은 변경 사항이 있습니다"),
+                    message: String(localized: "\(editor.title)의 변경 사항을 버리고 \(url.lastPathComponent)을(를) 열까요?"),
+                    confirmTitle: String(localized: "버리고 열기"),
                     destructive: true
                 )
                 if replace { self.openNow(url) }
@@ -43,7 +43,7 @@ final class AppModel: ObservableObject {
     func openRecent(_ item: RecentDocument) {
         guard let url = recents.resolve(item) else {
             recents.remove(item)
-            Task { await Presenter.alert(title: "파일을 찾을 수 없습니다", message: "\(item.name)이(가) 옮겨졌거나 삭제되었습니다.") }
+            Task { await Presenter.alert(title: String(localized: "파일을 찾을 수 없습니다"), message: String(localized: "\(item.name)이(가) 옮겨졌거나 삭제되었습니다.")) }
             return
         }
         open(url)
@@ -59,7 +59,7 @@ final class AppModel: ObservableObject {
             recents.record(document.url)
             present(EditorController(source: .file(document)))
         } catch {
-            Task { await Presenter.alert(title: "문서를 열 수 없습니다", message: error.localizedDescription) }
+            Task { await Presenter.alert(title: String(localized: "문서를 열 수 없습니다"), message: error.localizedDescription) }
         }
     }
 

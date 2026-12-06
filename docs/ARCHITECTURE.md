@@ -54,6 +54,20 @@ iOS 는 이 DOM 을 문서 쪽 크기 PDF 로 만든 뒤 인쇄하거나 공유�
 파일 형식은 확장자를 먼저 보고, 없거나 다르면 서명(OLE, ZIP, `<HWPML`)으로 판정한다.
 메신저가 `application/octet-stream` 으로 넘긴 파일도 서명이 맞으면 연다.
 
+## 언어
+
+한국어와 영어를 지원한다. 기기 언어가 한국어면 한국어, 그 밖에는 영어로 보인다.
+
+| 층 | 문구가 있는 곳 |
+| --- | --- |
+| 편집기 본체 | upstream i18n (ko, en). upstream 은 기기 언어를 스스로 따르지 않으므로 네이티브 셸이 주소에 `?lang=ko|en` 을 붙인다 |
+| 플러그인이 넣는 메뉴·알림 | `apps/web/src/messages.ts` (upstream 과 같은 로케일을 읽는다) |
+| iOS 셸 | 코드의 한국어 문구가 키. `Resources/en.lproj/Localizable.strings`(영어)와 `ko.lproj/Localizable.strings`(키 그대로)에 같은 키를 둔다. 한국어 파일이 없으면 기본 언어인 영어로 넘어간다. 권한 문구는 `InfoPlist.strings` |
+| Android 셸 | `res/values/strings.xml`(영어, 기본), `res/values-ko/strings.xml`(한국어) |
+
+문구를 추가할 때는 위 네 곳 중 해당하는 곳에 두 언어를 함께 넣는다. iOS 에서 `String` 으로 넘기는 문구는
+`String(localized:)` 로 감싸야 번역된다(SwiftUI 의 `Text("…")`, `Button("…")` 은 자동).
+
 ## 오픈소스 고지
 
 홈 화면의 "오픈소스 라이선스"가 `licenses.txt` 를 보여 준다. `scripts/build-licenses.mjs` 가 upstream, WASM 패키지 고지,

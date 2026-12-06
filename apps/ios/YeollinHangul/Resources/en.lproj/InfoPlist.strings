@@ -1,1 +1,3 @@
 "CFBundleDisplayName" = "Yeollin Hangul";
+"NSCameraUsageDescription" = "The camera is used to take a photo to insert into your document.";
+"NSPhotoLibraryUsageDescription" = "The photo library is used to choose a photo to insert into your document.";

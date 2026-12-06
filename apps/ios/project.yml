@@ -2,7 +2,7 @@
 name: YeollinHangul
 options:
   bundleIdPrefix: com.parkjeongseop
-  developmentLanguage: ko
+  developmentLanguage: en
   createIntermediateGroups: true
   deploymentTarget:
     iOS: "17.0"

@@ -50,7 +50,8 @@ object PrintMedia {
             isA4Landscape -> PrintAttributes.MediaSize.ISO_A4.asLandscape()
             else -> PrintAttributes.MediaSize(
                 "yeollin_${widthMm.roundToInt()}x${heightMm.roundToInt()}",
-                "문서 용지 ${widthMm.roundToInt()}×${heightMm.roundToInt()}mm",
+                // 인쇄 화면의 용지 이름. 언어와 무관하게 크기만 적는다.
+                "${widthMm.roundToInt()}×${heightMm.roundToInt()} mm",
                 mils(widthMm),
                 mils(heightMm),
             )

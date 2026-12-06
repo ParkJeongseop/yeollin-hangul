@@ -31,13 +31,13 @@ final class ImagePicker: NSObject {
 
     private static func chooseSource() async -> Source? {
         await withCheckedContinuation { continuation in
-            let sheet = UIAlertController(title: "그림 넣기", message: nil, preferredStyle: .actionSheet)
-            sheet.addAction(UIAlertAction(title: "사진 보관함", style: .default) { _ in continuation.resume(returning: .library) })
+            let sheet = UIAlertController(title: String(localized: "그림 넣기"), message: nil, preferredStyle: .actionSheet)
+            sheet.addAction(UIAlertAction(title: String(localized: "사진 보관함"), style: .default) { _ in continuation.resume(returning: .library) })
             if UIImagePickerController.isSourceTypeAvailable(.camera) {
-                sheet.addAction(UIAlertAction(title: "사진 찍기", style: .default) { _ in continuation.resume(returning: .camera) })
+                sheet.addAction(UIAlertAction(title: String(localized: "사진 찍기"), style: .default) { _ in continuation.resume(returning: .camera) })
             }
-            sheet.addAction(UIAlertAction(title: "파일에서 선택", style: .default) { _ in continuation.resume(returning: .files) })
-            sheet.addAction(UIAlertAction(title: "취소", style: .cancel) { _ in continuation.resume(returning: nil) })
+            sheet.addAction(UIAlertAction(title: String(localized: "파일에서 선택"), style: .default) { _ in continuation.resume(returning: .files) })
+            sheet.addAction(UIAlertAction(title: String(localized: "취소"), style: .cancel) { _ in continuation.resume(returning: nil) })
             Presenter.present(sheet)
             UITestSupport.appendLog("image source sheet presented")
         }
@@ -85,7 +85,7 @@ extension ImagePicker: PHPickerViewControllerDelegate {
             finish(nil)
             return
         }
-        let baseName = provider.suggestedName ?? "사진"
+        let baseName = provider.suggestedName ?? String(localized: "사진")
         if let type = ImageNormalizer.supportedTypes.first(where: { provider.hasItemConformingToTypeIdentifier($0.identifier) }) {
             provider.loadDataRepresentation(forTypeIdentifier: type.identifier) { data, _ in
                 Task { @MainActor in
@@ -106,7 +106,7 @@ extension ImagePicker: UIImagePickerControllerDelegate, UINavigationControllerDe
     func imagePickerController(_ picker: UIImagePickerController, didFinishPickingMediaWithInfo info: [UIImagePickerController.InfoKey: Any]) {
         picker.dismiss(animated: true)
         let image = info[.originalImage] as? UIImage
-        finish(image.flatMap { ImageNormalizer.jpeg(from: $0, baseName: "사진") })
+        finish(image.flatMap { ImageNormalizer.jpeg(from: $0, baseName: String(localized: "사진")) })
     }
 
     func imagePickerControllerDidCancel(_ picker: UIImagePickerController) {
