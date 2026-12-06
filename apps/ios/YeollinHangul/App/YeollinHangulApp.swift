@@ -4,6 +4,11 @@ import SwiftUI
 struct YeollinHangulApp: App {
     @StateObject private var model = AppModel()
 
+    init() {
+        // 화면이 설정을 읽기 전에 되돌려야 한다.
+        UITestSupport.resetHomePreferences()
+    }
+
     var body: some Scene {
         WindowGroup {
             HomeView(recents: model.recents)

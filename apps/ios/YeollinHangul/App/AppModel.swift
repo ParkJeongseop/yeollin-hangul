@@ -13,7 +13,6 @@ final class AppModel: ObservableObject {
     func homeDidAppear() {
         guard !isPresentable else { return }
         isPresentable = true
-        UITestSupport.resetHomePreferences()
         if let staged = UITestSupport.stagedDocument() { pendingURLs.append(staged) }
         if let next = pendingURLs.last {
             pendingURLs.removeAll()

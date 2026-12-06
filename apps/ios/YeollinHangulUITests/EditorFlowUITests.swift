@@ -90,7 +90,9 @@ final class EditorFlowUITests: XCTestCase {
         waitForLog("thumbnail stored", timeout: 60)
         app.buttons["editor.close"].tap()
         XCTAssertTrue(app.buttons["home.new"].waitForExistence(timeout: 30), "닫으면 홈으로 돌아가야 한다")
-        let recent = app.staticTexts[Self.hwpName]
+        // 아이콘형에서는 이름이 단추의 이름표에 합쳐지므로 요소 종류를 가리지 않고 이름표로 찾는다.
+        let recent = app.descendants(matching: .any)
+            .matching(NSPredicate(format: "label CONTAINS %@", Self.hwpName)).firstMatch
         XCTAssertTrue(recent.waitForExistence(timeout: 10), "최근 문서에 남아야 한다")
 
         // 보기 방식: 두 번 바꾸면 처음으로 돌아오고, 그 사이에도 문서가 보여야 한다.
@@ -103,9 +105,10 @@ final class EditorFlowUITests: XCTestCase {
 
         // 정렬
         let firstSort = tapHomeMenu(anyOf: ["이름순으로 정렬", "최근 연 순서로 정렬"])
-        XCTAssertTrue(recent.waitForExistence(timeout: 10), "정렬을 바꿔도 문서가 보여야 한다")
+        // 이름순에서는 문서가 목록 아래로 밀려 화면 밖일 수 있다. 최근 순서로 돌아온 뒤에 확인한다.
         let secondSort = tapHomeMenu(anyOf: ["이름순으로 정렬", "최근 연 순서로 정렬"])
         XCTAssertNotEqual(firstSort, secondSort)
+        XCTAssertTrue(recent.waitForExistence(timeout: 10), "정렬을 되돌리면 방금 연 문서가 맨 위에 보여야 한다")
 
         // 검색
         let search = app.searchFields.firstMatch
