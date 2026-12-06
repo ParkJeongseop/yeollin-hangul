@@ -52,4 +52,6 @@
     <string name="overwrite_drops_password">It will be saved without the original document\'s password.</string>
     <string name="overwrite_content_loss">Saving in this format loses %1$d items.</string>
     <string name="overwrite_keep_original">To keep the original, cancel and use Save As.</string>
+    <string name="action_view_as_icons">View as Icons</string>
+    <string name="action_view_as_list">View as List</string>
 </resources>

@@ -18,6 +18,7 @@ import androidx.appcompat.widget.Toolbar
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.lifecycle.lifecycleScope
+import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.parkjeongseop.hwp.R
@@ -30,6 +31,9 @@ import com.parkjeongseop.hwp.editor.EditorActivity
 class MainActivity : AppCompatActivity() {
     private lateinit var recents: RecentDocuments
     private lateinit var adapter: RecentAdapter
+    private lateinit var list: RecyclerView
+    private val preferences by lazy { getSharedPreferences("home", MODE_PRIVATE) }
+    private var grid = false
 
     private val openDocument = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) {
@@ -44,10 +48,10 @@ class MainActivity : AppCompatActivity() {
         setSupportActionBar(findViewById<Toolbar>(R.id.toolbar))
         recents = RecentDocuments(this)
         adapter = RecentAdapter(ThumbnailLoader(this, lifecycleScope), ::openRecent, ::confirmRemove)
-        findViewById<RecyclerView>(R.id.recent_list).apply {
-            layoutManager = LinearLayoutManager(this@MainActivity)
-            adapter = this@MainActivity.adapter
-        }
+        list = findViewById(R.id.recent_list)
+        list.adapter = adapter
+        grid = preferences.getBoolean(KEY_GRID, false)
+        applyLayout()
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.root)) { view, insets ->
             val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout())
             view.setPadding(bars.left, bars.top, bars.right, bars.bottom)
@@ -65,6 +69,11 @@ class MainActivity : AppCompatActivity() {
         return true
     }
 
+    override fun onPrepareOptionsMenu(menu: Menu): Boolean {
+        menu.findItem(R.id.action_layout)?.setTitle(if (grid) R.string.action_view_as_list else R.string.action_view_as_icons)
+        return super.onPrepareOptionsMenu(menu)
+    }
+
     override fun onOptionsItemSelected(item: MenuItem): Boolean = when (item.itemId) {
         R.id.action_new -> {
             startActivity(Intent(this, EditorActivity::class.java).putExtra(EditorActivity.EXTRA_NEW_DOCUMENT, true))
@@ -74,11 +83,32 @@ class MainActivity : AppCompatActivity() {
             openDocument.launch(OPEN_MIME_TYPES)
             true
         }
+        R.id.action_layout -> {
+            grid = !grid
+            preferences.edit().putBoolean(KEY_GRID, grid).apply()
+            applyLayout()
+            invalidateOptionsMenu()
+            true
+        }
         R.id.action_licenses -> {
             startActivity(Intent(this, LicensesActivity::class.java))
             true
         }
         else -> super.onOptionsItemSelected(item)
+    }
+
+    /** 목록형은 한 줄에 하나, 아이콘형은 화면 너비에 맞춰 여러 칸을 둔다. */
+    private fun applyLayout() {
+        adapter.grid = grid
+        list.layoutManager = if (grid) {
+            val density = resources.displayMetrics.density
+            val columns = (resources.displayMetrics.widthPixels / (GRID_CELL_DP * density)).toInt().coerceAtLeast(2)
+            GridLayoutManager(this, columns)
+        } else {
+            LinearLayoutManager(this)
+        }
+        val side = if (grid) (10 * resources.displayMetrics.density).toInt() else 0
+        list.setPadding(side, 0, side, 0)
     }
 
     private fun refresh() {
@@ -130,14 +160,19 @@ class MainActivity : AppCompatActivity() {
     ) : RecyclerView.Adapter<RecentAdapter.Holder>() {
         private var items: List<RecentDocument> = emptyList()
 
+        /** 아이콘형이면 true. 바꾸면 줄 모양이 달라지므로 레이아웃 관리자를 함께 바꾼다. */
+        var grid = false
+
         fun submit(next: List<RecentDocument>) {
             items = next
             @Suppress("NotifyDataSetChanged")
             notifyDataSetChanged()
         }
 
+        override fun getItemViewType(position: Int): Int = if (grid) R.layout.item_recent_grid else R.layout.item_recent_list
+
         override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): Holder =
-            Holder(LayoutInflater.from(parent.context).inflate(R.layout.item_recent_list, parent, false))
+            Holder(LayoutInflater.from(parent.context).inflate(viewType, parent, false))
 
         override fun getItemCount(): Int = items.size
 
@@ -161,6 +196,9 @@ class MainActivity : AppCompatActivity() {
     }
 
     private companion object {
+        const val KEY_GRID = "layout.grid"
+        /** 아이콘형 한 칸의 최소 너비. */
+        const val GRID_CELL_DP = 116
         /** 확장자를 모르는 저장소는 HWP 를 octet-stream 으로 보고하므로 함께 허용하고, 열 때 서명을 확인한다. */
         val OPEN_MIME_TYPES = arrayOf(
             "application/x-hwp",

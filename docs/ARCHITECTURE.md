@@ -64,6 +64,8 @@ iOS 는 이 DOM 을 문서 쪽 크기 PDF 로 만든 뒤 인쇄하거나 공유�
 - iOS 파일 앱: 썸네일 확장(`YeollinHangulThumbnail`)이 앱과 같은 코드를 쓴다.
 - Android 파일 앱: 넣을 수 없다. Android 는 앱이 파일 형식별 썸네일을 시스템에 내어 주는 장치가 없고,
   삼성 내 파일도 썸네일을 만드는 형식(이미지·동영상·오디오·APK·PDF)이 앱 안에 고정돼 있다.
+- 홈 목록: 목록형과 아이콘형을 더 보기 메뉴에서 바꾼다. 고른 방식은 기기에 저장한다
+  (iOS `@AppStorage("home.layout")`, Android `home` 환경설정의 `layout.grid`).
 
 ## 언어
 
