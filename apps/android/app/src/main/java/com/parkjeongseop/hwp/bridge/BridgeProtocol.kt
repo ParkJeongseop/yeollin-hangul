@@ -1,4 +1,4 @@
-package com.parkjeongseop.yeollin.bridge
+package com.parkjeongseop.hwp.bridge
 
 import org.json.JSONObject
 

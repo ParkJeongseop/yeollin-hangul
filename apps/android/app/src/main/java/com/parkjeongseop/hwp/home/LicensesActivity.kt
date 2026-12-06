@@ -1,4 +1,4 @@
-package com.parkjeongseop.yeollin.home
+package com.parkjeongseop.hwp.home
 
 import android.os.Bundle
 import android.widget.TextView
@@ -7,7 +7,7 @@ import androidx.appcompat.widget.Toolbar
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.lifecycle.lifecycleScope
-import com.parkjeongseop.yeollin.R
+import com.parkjeongseop.hwp.R
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext

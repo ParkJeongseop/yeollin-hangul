@@ -28,7 +28,7 @@ targets:
         buildPhase: resources
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.parkjeongseop.yeollin
+        PRODUCT_BUNDLE_IDENTIFIER: com.parkjeongseop.hwp
         PRODUCT_NAME: YeollinHangul
         INFOPLIST_FILE: YeollinHangul/Info.plist
         GENERATE_INFOPLIST_FILE: NO
@@ -47,7 +47,7 @@ targets:
       - target: YeollinHangul
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.parkjeongseop.yeollin.uitests
+        PRODUCT_BUNDLE_IDENTIFIER: com.parkjeongseop.hwp.uitests
         GENERATE_INFOPLIST_FILE: YES
         TEST_TARGET_NAME: YeollinHangul
         CODE_SIGN_STYLE: Automatic

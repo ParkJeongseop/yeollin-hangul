@@ -43,7 +43,7 @@ cd apps/android
 
 ### Play Console
 
-1. Play Console 에서 앱을 새로 만든다(패키지 `com.parkjeongseop.yeollin`). 앱 만들기는 API 가 없다.
+1. Play Console 에서 앱을 새로 만든다(패키지 `com.parkjeongseop.hwp`). 앱 만들기는 API 가 없다.
 2. 앱 콘텐츠의 데이터 보안, 콘텐츠 등급, 타겟 연령층, 광고 선언을 `store/listing.md` 의 답으로 채운다. 이것도 Console 에서만 된다.
 3. 스토어 등록정보(문구, `store/android/` 의 스크린샷·아이콘·그래픽 이미지)와 AAB 업로드는 Console 또는 Publishing API 로 한다.
    API 를 쓰려면 서비스 계정(`~/.playconsole/play-publisher.json`)에 이 앱의 권한을 준다.
@@ -51,7 +51,7 @@ cd apps/android
 
 ## iOS
 
-개발 팀은 `project.yml` 의 `DEVELOPMENT_TEAM` 에 있다. 번들 ID 는 `com.parkjeongseop.yeollin`.
+개발 팀은 `project.yml` 의 `DEVELOPMENT_TEAM` 에 있다. 번들 ID 는 `com.parkjeongseop.hwp`.
 
 ```sh
 cd apps/ios

@@ -1,4 +1,4 @@
-package com.parkjeongseop.yeollin.editor
+package com.parkjeongseop.hwp.editor
 
 import android.annotation.SuppressLint
 import android.content.ActivityNotFoundException
@@ -40,21 +40,21 @@ import androidx.webkit.JavaScriptReplyProxy
 import androidx.webkit.WebViewAssetLoader
 import androidx.webkit.WebViewCompat
 import androidx.webkit.WebViewFeature
-import com.parkjeongseop.yeollin.BuildConfig
-import com.parkjeongseop.yeollin.R
-import com.parkjeongseop.yeollin.bridge.BridgeCodec
-import com.parkjeongseop.yeollin.bridge.BridgeException
-import com.parkjeongseop.yeollin.bridge.BridgeProtocol
-import com.parkjeongseop.yeollin.bridge.InboundMessage
-import com.parkjeongseop.yeollin.bridge.NativeCommand
-import com.parkjeongseop.yeollin.bridge.PrintRequest
-import com.parkjeongseop.yeollin.bridge.SaveRequest
-import com.parkjeongseop.yeollin.bridge.ShareRequest
-import com.parkjeongseop.yeollin.documents.DocumentFormat
-import com.parkjeongseop.yeollin.documents.DocumentStore
-import com.parkjeongseop.yeollin.documents.OpenedDocument
-import com.parkjeongseop.yeollin.documents.RecentDocuments
-import com.parkjeongseop.yeollin.media.ImageNormalizer
+import com.parkjeongseop.hwp.BuildConfig
+import com.parkjeongseop.hwp.R
+import com.parkjeongseop.hwp.bridge.BridgeCodec
+import com.parkjeongseop.hwp.bridge.BridgeException
+import com.parkjeongseop.hwp.bridge.BridgeProtocol
+import com.parkjeongseop.hwp.bridge.InboundMessage
+import com.parkjeongseop.hwp.bridge.NativeCommand
+import com.parkjeongseop.hwp.bridge.PrintRequest
+import com.parkjeongseop.hwp.bridge.SaveRequest
+import com.parkjeongseop.hwp.bridge.ShareRequest
+import com.parkjeongseop.hwp.documents.DocumentFormat
+import com.parkjeongseop.hwp.documents.DocumentStore
+import com.parkjeongseop.hwp.documents.OpenedDocument
+import com.parkjeongseop.hwp.documents.RecentDocuments
+import com.parkjeongseop.hwp.media.ImageNormalizer
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -586,6 +586,6 @@ class EditorActivity : AppCompatActivity() {
 
     companion object {
         private const val TAG = "YeollinEditor"
-        const val EXTRA_NEW_DOCUMENT = "com.parkjeongseop.yeollin.NEW_DOCUMENT"
+        const val EXTRA_NEW_DOCUMENT = "com.parkjeongseop.hwp.NEW_DOCUMENT"
     }
 }

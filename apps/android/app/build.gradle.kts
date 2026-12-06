@@ -12,11 +12,11 @@ val keystoreProperties = Properties().apply {
 }
 
 android {
-    namespace = "com.parkjeongseop.yeollin"
+    namespace = "com.parkjeongseop.hwp"
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "com.parkjeongseop.yeollin"
+        applicationId = "com.parkjeongseop.hwp"
         minSdk = 26
         targetSdk = 36
         versionCode = 1

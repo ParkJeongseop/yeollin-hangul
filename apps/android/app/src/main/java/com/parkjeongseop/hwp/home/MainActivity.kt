@@ -1,4 +1,4 @@
-package com.parkjeongseop.yeollin.home
+package com.parkjeongseop.hwp.home
 
 import android.content.Intent
 import android.net.Uri
@@ -18,11 +18,11 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
-import com.parkjeongseop.yeollin.R
-import com.parkjeongseop.yeollin.documents.DocumentStore
-import com.parkjeongseop.yeollin.documents.RecentDocument
-import com.parkjeongseop.yeollin.documents.RecentDocuments
-import com.parkjeongseop.yeollin.editor.EditorActivity
+import com.parkjeongseop.hwp.R
+import com.parkjeongseop.hwp.documents.DocumentStore
+import com.parkjeongseop.hwp.documents.RecentDocument
+import com.parkjeongseop.hwp.documents.RecentDocuments
+import com.parkjeongseop.hwp.editor.EditorActivity
 
 /** 홈: 최근 문서, 열기, 새 문서. */
 class MainActivity : AppCompatActivity() {

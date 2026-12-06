@@ -1,4 +1,4 @@
-package com.parkjeongseop.yeollin.documents
+package com.parkjeongseop.hwp.documents
 
 enum class DocumentFormat(val extension: String?, val mimeType: String) {
     HWP("hwp", "application/x-hwp"),

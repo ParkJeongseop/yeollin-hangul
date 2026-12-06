@@ -8,7 +8,7 @@
 | 정본(TypeScript 타입) | `apps/web/src/bridge/protocol.ts` |
 | 웹 전송 계층 | `apps/web/src/bridge/transport.ts` |
 | iOS | `apps/ios/YeollinHangul/Bridge/BridgeProtocol.swift`, `Editor/EditorController.swift` |
-| Android | `apps/android/app/src/main/java/com/parkjeongseop/yeollin/bridge/BridgeProtocol.kt`, `editor/EditorActivity.kt` |
+| Android | `apps/android/app/src/main/java/com/parkjeongseop/hwp/bridge/BridgeProtocol.kt`, `editor/EditorActivity.kt` |
 
 필드를 바꾸면 위 세 구현과 이 문서를 같은 커밋에서 함께 고친다. 하위 호환이 깨지면 `v` 를 올린다.
 

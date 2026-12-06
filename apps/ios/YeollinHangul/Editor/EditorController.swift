@@ -30,7 +30,7 @@ final class EditorController: NSObject, ObservableObject, Identifiable {
     private let schemeHandler: WebAssetSchemeHandler
     private var loaded = false
     private var closeAfterSave = false
-    private let log = Logger(subsystem: "com.parkjeongseop.yeollin", category: "editor")
+    private let log = Logger(subsystem: "com.parkjeongseop.hwp", category: "editor")
 
     init(source: EditorSource) {
         self.source = source

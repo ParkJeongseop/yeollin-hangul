@@ -1,6 +1,6 @@
-package com.parkjeongseop.yeollin.documents
+package com.parkjeongseop.hwp.documents
 
-import com.parkjeongseop.yeollin.R
+import com.parkjeongseop.hwp.R
 import android.content.Context
 import android.content.Intent
 import android.net.Uri

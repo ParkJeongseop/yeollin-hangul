@@ -1,6 +1,6 @@
-package com.parkjeongseop.yeollin
+package com.parkjeongseop.hwp
 
-import com.parkjeongseop.yeollin.documents.DocumentFormat
+import com.parkjeongseop.hwp.documents.DocumentFormat
 import org.junit.Assert.assertEquals
 import org.junit.Test
 

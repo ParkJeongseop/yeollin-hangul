@@ -1,6 +1,9 @@
 # 스토어 등록 자료 (App Store + Play Store)
 
-콘솔 입력용 마스터. 한국어(기본) + 영어. 글자 수 제한은 각 항목에 표기.
+콘솔 입력용 마스터. 영어(기본) + 한국어. 글자 수 제한은 각 항목에 표기.
+
+기본 언어를 영어로 두는 이유: 스토어는 사용자 언어의 번역이 없으면 기본 언어 문구를 보여 준다.
+영어를 기본으로 하고 한국어 번역을 추가하면 한국어 사용자는 한국어를, 나머지는 영어를 본다(앱 화면과 같은 규칙).
 
 ---
 
@@ -8,12 +11,14 @@
 
 | 항목 | 값 |
 |---|---|
-| 앱 이름 (App Store name / Play title, ≤30) | **열린한글 - HWP 뷰어·편집기** (ko) / **Yeollin Hangul - HWP Editor** (en) |
-| 홈 화면 표시명 | 열린한글 (ko) / Yeollin Hangul (en) |
-| 번들 ID / applicationId | com.parkjeongseop.yeollin |
+| 앱 이름 (App Store name / Play title, ≤30) | **Yeollin Hangul - HWP Editor** (en, 기본) / **열린한글 - HWP 뷰어·편집기** (ko) |
+| 홈 화면 표시명 | Yeollin Hangul (en) / 열린한글 (ko) |
+| 번들 ID / applicationId | com.parkjeongseop.hwp |
+| App Store Connect 앱 ID | 6843547733 (SKU `yeollin-hangul`) |
+| Play Console 앱 ID | 4973768986000151007 (개발자 계정 6551172354029235645) |
 | 버전 | 1.0.0 (build 1) |
 | 카테고리 | Productivity (생산성) |
-| 지원 언어 | 한국어 (기본), English |
+| 지원 언어 | English (기본), 한국어 |
 | 개발자 연락 이메일 | parkjeongseop@parkjeongseop.com |
 | 개인정보처리방침 URL | https://github.com/ParkJeongseop/yeollin-hangul/blob/main/docs/PRIVACY.md |
 | 마케팅/지원 URL | https://github.com/ParkJeongseop/yeollin-hangul |

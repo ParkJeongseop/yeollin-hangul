@@ -44,5 +44,5 @@ enum DocumentFormat: String {
 extension UTType {
     static let hwp = UTType(importedAs: "com.hancom.hwp", conformingTo: .data)
     static let hwpx = UTType(importedAs: "com.hancom.hwpx", conformingTo: .zip)
-    static let hml = UTType(exportedAs: "com.parkjeongseop.yeollin.hml", conformingTo: .xml)
+    static let hml = UTType(exportedAs: "com.parkjeongseop.hwp.hml", conformingTo: .xml)
 }

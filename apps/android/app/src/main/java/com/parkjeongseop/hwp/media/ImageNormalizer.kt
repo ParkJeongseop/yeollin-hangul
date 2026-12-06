@@ -1,13 +1,13 @@
-package com.parkjeongseop.yeollin.media
+package com.parkjeongseop.hwp.media
 
-import com.parkjeongseop.yeollin.R
+import com.parkjeongseop.hwp.R
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.ImageDecoder
 import android.net.Uri
 import android.os.Build
-import com.parkjeongseop.yeollin.documents.DocumentStore
+import com.parkjeongseop.hwp.documents.DocumentStore
 import java.io.ByteArrayOutputStream
 
 /** 그림 넣기용 이미지. rhwp 가 읽는 형식(PNG, JPEG, GIF, BMP, WebP)만 웹에 넘긴다. */

@@ -89,7 +89,7 @@
 			<string>Alternate</string>
 			<key>LSItemContentTypes</key>
 			<array>
-				<string>com.parkjeongseop.yeollin.hml</string>
+				<string>com.parkjeongseop.hwp.hml</string>
 			</array>
 		</dict>
 	</array>
@@ -148,7 +148,7 @@
 	<array>
 		<dict>
 			<key>UTTypeIdentifier</key>
-			<string>com.parkjeongseop.yeollin.hml</string>
+			<string>com.parkjeongseop.hwp.hml</string>
 			<key>UTTypeDescription</key>
 			<string>HML 문서</string>
 			<key>UTTypeConformsTo</key>
