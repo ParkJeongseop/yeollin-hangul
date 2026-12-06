@@ -27,6 +27,11 @@
             android:exported="false"
             android:label="@string/action_licenses" />
 
+        <activity
+            android:name=".fonts.FontsActivity"
+            android:exported="false"
+            android:label="@string/action_fonts" />
+
         <!-- 파일 앱, 카카오톡 등에서 HWP/HWPX 를 눌렀을 때 바로 이 화면으로 연다. -->
         <activity
             android:name=".editor.EditorActivity"

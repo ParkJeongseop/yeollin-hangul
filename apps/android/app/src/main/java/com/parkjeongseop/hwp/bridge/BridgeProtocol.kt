@@ -14,6 +14,7 @@ object BridgeProtocol {
     const val ORIGIN = "https://$ASSET_HOST"
     const val WEB_PATH = "/web/"
     const val DOCUMENT_PATH = "/__document/"
+    const val USER_FONTS_PATH = "/user-fonts/"
 }
 
 data class InboundMessage(

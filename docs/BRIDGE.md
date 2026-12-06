@@ -20,6 +20,7 @@
 | 네이티브 → 웹 | `callAsyncJavaScript("window.__yeollinBridge.receive(message)")` | `JavaScriptReplyProxy.postMessage(json)` → `yeollinNative.onmessage` |
 | 웹 자원 | `yeollin://app/...` (`WKURLSchemeHandler`, 앱 번들 `web/`) | `https://appassets.androidplatform.net/web/...` (`WebViewAssetLoader`, `assets/web/`) |
 | 문서 바이트 | `yeollin://app/__document/<token>` | `https://appassets.androidplatform.net/__document/<token>` |
+| 사용자 글꼴 | `yeollin://app/user-fonts/index.json`, `…/user-fonts/<id>` | `https://appassets.androidplatform.net/user-fonts/index.json`, `…/user-fonts/<id>` |
 
 네이티브 셸이 없으면(데스크톱 브라우저에서 `pnpm --filter @yeollin/web dev`) 웹은 `web-fallback.ts` 로
 다운로드·`window.print()` 를 흉내 낸다. 개발 확인용이다.
@@ -83,6 +84,7 @@ iOS 는 인쇄 포매터를 프린터 용지에 바로 맞추지 않는다. 포�
 | method | params | 용도 |
 | --- | --- | --- |
 | `document.stateChanged` | `dirty`, `hasDocument`, `pageCount`, `fileName`, `sourceFormat` | 제목, 저장 버튼 활성화, 닫기 전 확인 |
+| `document.thumbnail` | `mimeType`(`image/jpeg`), `data`(base64) | 문서 첫 쪽의 작은 그림. 문서를 연 뒤와 저장한 뒤에 보낸다. 네이티브는 파일이 있는 문서일 때 보관해 홈 썸네일로 쓴다 |
 | `app.log` | `level`, `message` | 웹 오류를 네이티브 로그로 남김 |
 
 ## 이벤트 (네이티브 → 웹)

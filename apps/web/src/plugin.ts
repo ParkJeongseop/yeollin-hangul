@@ -32,6 +32,8 @@ import {
 import { preparePrintDocument } from './print-document';
 import { installTouchMenu } from './touch-menu';
 import { installFontPromptAutoAnswer } from './font-prompt';
+import { installUserFonts } from './user-fonts';
+import { renderDocumentThumbnail } from './thumbnail';
 import { msg } from './messages';
 
 /** upstream `main.ts` 의 플러그인 allowlist 가 받아 주는 id. docs/UPSTREAM.md 참고. */
@@ -51,6 +53,8 @@ const COMMAND_IDS = {
 const PROBE_COMMAND_ID = 'ext:yeollin-probe';
 const READY_POLL_MS = 50;
 const READY_TIMEOUT_MS = 30_000;
+/** 문서를 연 직후에는 글꼴과 그림이 아직 들어오는 중이다. 조금 기다렸다가 썸네일을 만든다. */
+const THUMBNAIL_DELAY_MS = 1500;
 
 interface StudioGlobal {
   notifySaved(fileName?: string): Promise<{ ok: true; wasDirty: boolean }>;
@@ -93,11 +97,19 @@ class YeollinHost {
     this.installImageInsertInterception();
     installTouchMenu();
     installFontPromptAutoAnswer();
+    void installUserFonts()
+      .then((faces) => {
+        if (faces > 0) this.bridge.notify('app.log', { level: 'info', message: `user fonts registered faces=${faces}` });
+      })
+      .catch((error) => console.warn('[yeollin] 사용자 글꼴을 연결하지 못했습니다.', error));
     this.host.events.on('document-dirty-changed', (payload) => {
       this.session.dirty = Boolean((payload as { dirty?: boolean } | undefined)?.dirty);
       this.publishState();
     });
-    this.host.onDocumentSwap(() => this.publishState());
+    this.host.onDocumentSwap(() => {
+      this.publishState();
+      this.scheduleThumbnail();
+    });
     this.bridge.on('document.opened', (payload) => {
       this.session.fileName = payload.fileName;
       this.session.targetFormat = saveFormatFromFileName(payload.fileName);
@@ -216,6 +228,27 @@ class YeollinHost {
     services.refreshDocumentStatus();
     showToast({ message: msg('saved', { name: savedName }), durationMs: 2500 });
     this.publishState();
+    this.scheduleThumbnail(0);
+  }
+
+  private thumbnailTimer: ReturnType<typeof setTimeout> | null = null;
+
+  /** 첫 쪽 그림을 네이티브에 보낸다. 홈의 최근 문서 목록이 미리보기 그림이 없는 문서에 쓴다. */
+  private scheduleThumbnail(delayMs = THUMBNAIL_DELAY_MS): void {
+    if (!this.bridge.isNative) return;
+    if (this.thumbnailTimer !== null) clearTimeout(this.thumbnailTimer);
+    this.thumbnailTimer = setTimeout(() => {
+      this.thumbnailTimer = null;
+      try {
+        this.host.automation.execute(PROBE_COMMAND_ID);
+        const wasm = this.services?.wasm;
+        if (!wasm || !this.host.borrowDocument()) return;
+        const data = renderDocumentThumbnail(wasm);
+        if (data) this.bridge.notify('document.thumbnail', { mimeType: 'image/jpeg', data });
+      } catch (error) {
+        console.warn('[yeollin] 썸네일을 만들지 못했습니다.', error);
+      }
+    }, delayMs);
   }
 
   private async share(services: CommandServices): Promise<void> {

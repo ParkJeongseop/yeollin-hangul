@@ -131,6 +131,14 @@ final class EditorController: NSObject, ObservableObject, Identifiable {
             hasDocument = state.hasDocument
             pageCount = state.pageCount
             if !state.fileName.isEmpty { title = state.fileName }
+        case "document.thumbnail":
+            // 파일이 있는 문서만 보관한다. 새 문서는 저장한 뒤에 다시 온다.
+            guard case .file(let document) = source,
+                  let thumbnail = try? decode(ThumbnailParams.self, data),
+                  thumbnail.mimeType == "image/jpeg",
+                  let image = Data(base64Encoded: thumbnail.data) else { return }
+            StoredThumbnails.save(image, for: document.url)
+            UITestSupport.appendLog("thumbnail stored bytes=\(image.count)")
         case "app.log":
             guard let entry = try? decode(LogParams.self, data) else { return }
             log.log("web[\(entry.level, privacy: .public)] \(entry.message, privacy: .public)")

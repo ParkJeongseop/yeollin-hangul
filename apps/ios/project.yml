@@ -37,6 +37,25 @@ targets:
         ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
         CODE_SIGN_STYLE: Automatic
         ENABLE_PREVIEWS: YES
+    dependencies:
+      - target: YeollinHangulThumbnail
+  # 파일 앱 목록의 썸네일 확장. 문서에 저장된 미리보기 그림만 꺼내 쓴다.
+  YeollinHangulThumbnail:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: YeollinHangulThumbnail
+      - path: YeollinHangul/Documents/EmbeddedThumbnail.swift
+    dependencies:
+      # 확장 컨텍스트 클래스가 이 프레임워크에 있어 명시적으로 링크한다.
+      - sdk: QuickLookThumbnailing.framework
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.parkjeongseop.hwp.thumbnail
+        INFOPLIST_FILE: YeollinHangulThumbnail/Info.plist
+        GENERATE_INFOPLIST_FILE: NO
+        TARGETED_DEVICE_FAMILY: "1,2"
+        CODE_SIGN_STYLE: Automatic
   # 시뮬레이터에서 실제 탭·입력으로 네이티브 연결 기능을 확인하는 UI 테스트.
   YeollinHangulUITests:
     type: bundle.ui-testing

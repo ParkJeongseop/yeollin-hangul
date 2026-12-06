@@ -54,6 +54,42 @@ iOS 는 이 DOM 을 문서 쪽 크기 PDF 로 만든 뒤 인쇄하거나 공유�
 파일 형식은 확장자를 먼저 보고, 없거나 다르면 서명(OLE, ZIP, `<HWPML`)으로 판정한다.
 메신저가 `application/octet-stream` 으로 넘긴 파일도 서명이 맞으면 연다.
 
+## 썸네일
+
+홈의 최근 문서 목록과 iOS 파일 앱 목록은 문서 첫 쪽 그림을 보여 준다. 한글이 저장할 때 문서에 넣어 둔 미리보기 그림
+(HWP 는 OLE 스트림 `PrvImage`, HWPX 는 ZIP 항목 `Preview/PrvImage.*`)을 `EmbeddedThumbnail` 이 꺼내 쓰고 엔진은 띄우지 않는다.
+같은 추출 코드가 iOS(`EmbeddedThumbnail.swift`)와 Android(`EmbeddedThumbnail.kt`)에 하나씩 있다.
+
+그림이 없는 문서(다른 프로그램이 만든 파일 등)는 앱에서 한 번 열면 채워진다. 편집기가 문서를 연 뒤와 저장한 뒤에
+첫 쪽을 작게 그려 `document.thumbnail` 알림으로 보내고(`apps/web/src/thumbnail.ts`), 네이티브가 캐시 폴더에 보관한다
+(iOS `StoredThumbnails.swift`, Android `StoredThumbnails.kt`). 홈은 문서에 든 그림을 먼저 쓰고, 없거나 자리표시 그림이면(rhwp 는 HWPX 로 저장할 때 1x1 그림을 넣는다) 보관한 그림,
+그것도 없으면(아직 열어 본 적 없거나 시스템이 캐시를 비운 경우) 기본 아이콘을 보여 준다.
+
+- iOS 파일 앱: 썸네일 확장(`YeollinHangulThumbnail`)이 앱과 같은 코드를 쓴다.
+- Android 파일 앱: 넣을 수 없다. Android 는 앱이 파일 형식별 썸네일을 시스템에 내어 주는 장치가 없고,
+  삼성 내 파일도 썸네일을 만드는 형식(이미지·동영상·오디오·APK·PDF)이 앱 안에 고정돼 있다.
+- iOS 파일 앱의 썸네일 확장은 보관한 그림을 쓰지 않는다(문서에 든 그림만 쓴다).
+- 홈 목록: 목록형과 아이콘형을 더 보기 메뉴에서 바꾼다. 고른 방식은 기기에 저장한다
+  (iOS `@AppStorage("home.layout")`, Android `home` 환경설정의 `layout.grid`).
+- 홈 목록은 이름으로 검색하고, 최근 연 순서와 이름순으로 정렬한다. 정렬 방식도 기기에 저장한다
+  (iOS `@AppStorage("home.sort")`, Android `home` 환경설정의 `sort.name`).
+
+## 글꼴
+
+문서에 쓰인 글꼴이 기기에 없으면 번들 글꼴로 바꿔 보여 준다. 사용자가 가진 글꼴 파일(TTF, OTF, TTC)을 홈의
+"글꼴 관리"에서 넣으면 그 글꼴로 보이고 인쇄된다. 한컴 글꼴처럼 재배포할 수 없는 글꼴은 앱에 넣지 않고 이 길로만 쓴다.
+
+- 보관: 앱 전용 폴더에 파일 그대로 둔다(iOS `Application Support/Fonts`, Android `filesDir/fonts`).
+  가져올 때 서명(SFNT, `OTTO`, `true`, `ttcf`)과 크기(64MB 이하)만 확인한다. iOS `UserFonts.swift`, Android `UserFontStore.kt`.
+- 전달: 브리지 메시지가 아니라 웹 자원 경로다. `/user-fonts/index.json` 이 목록(`{ fonts: [{ id, name, size, modified }] }`),
+  `/user-fonts/<id>` 가 파일 바이트다.
+- 화면: `apps/web/src/user-fonts.ts` 가 파일마다 이름 테이블을 읽어(`sfnt-names.ts`, 결과는 localStorage 에 캐시)
+  upstream 의 호스트 글꼴 통로 `window.rhwpStudio.fonts.setProvider` 에 올린다. 한글·영문 이름을 모두 별칭으로 넣어
+  문서가 어느 이름으로 가리켜도 찾는다. 글꼴 바이트는 upstream 이 필요한 면만 가져간다.
+- 인쇄·PDF: 인쇄용 SVG 는 CSS 글꼴에서 이름을 찾으므로, 인쇄 직전에 SVG 에 이름이 나오는 글꼴만
+  `document.fonts` 에 실제 이름으로 등록한다(`loadUserFontsForPrint`).
+- 글꼴 목록은 편집기를 띄울 때 한 번 읽는다. 추가·삭제는 다음에 문서를 열 때 반영된다.
+
 ## 언어
 
 한국어와 영어를 지원한다. 기기 언어가 한국어면 한국어, 그 밖에는 영어로 보인다.
@@ -75,7 +111,7 @@ iOS 는 이 DOM 을 문서 쪽 크기 PDF 로 만든 뒤 인쇄하거나 공유�
 
 ## 아직 없는 것
 
-- iOS Quick Look 미리보기·썸네일 확장. alhangeul-macos 의 `RustBridge`/`RhwpCoreBridge` 를 iOS 타깃으로 옮겨 붙인다.
+- iOS Quick Look 미리보기 확장. 파일을 누르면 앱이 바로 열리므로 두지 않았다.
 - 모바일 터치 편집 UX(선택 핸들, 모바일 도구 모음). upstream studio 위에 웹 쪽 개선으로 얹는다.
   upstream 메뉴 막대와 도구 상자는 마우스 전제라 iOS 에서 두 번 눌러야 하는 곳이 있었고, `apps/web/src/touch-menu.ts` 가
   메뉴 제목·항목과 도구 상자·서식 도구 버튼의 탭을 한 번에 처리한다. 하위 메뉴(▸)를 펼치는 줄은 아직 브라우저 기본 동작에 맡긴다.

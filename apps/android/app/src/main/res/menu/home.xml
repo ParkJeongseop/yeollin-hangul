@@ -10,6 +10,23 @@
         android:title="@string/action_open"
         app:showAsAction="always|withText" />
     <item
+        android:id="@+id/action_search"
+        android:title="@string/action_search"
+        app:actionViewClass="androidx.appcompat.widget.SearchView"
+        app:showAsAction="collapseActionView|never" />
+    <item
+        android:id="@+id/action_sort"
+        android:title="@string/action_sort_by_name"
+        app:showAsAction="never" />
+    <item
+        android:id="@+id/action_layout"
+        android:title="@string/action_view_as_icons"
+        app:showAsAction="never" />
+    <item
+        android:id="@+id/action_fonts"
+        android:title="@string/action_fonts"
+        app:showAsAction="never" />
+    <item
         android:id="@+id/action_licenses"
         android:title="@string/action_licenses"
         app:showAsAction="never" />

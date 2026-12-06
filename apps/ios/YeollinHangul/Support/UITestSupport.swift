@@ -49,6 +49,12 @@ enum UITestSupport {
         try? text.write(toFile: path, atomically: true, encoding: .utf8)
     }
 
+    /// 홈의 보기·정렬 설정을 기본값으로 되돌린다. 이전 실행이 남긴 설정에 따라 테스트 결과가 달라지지 않게 한다.
+    static func resetHomePreferences() {
+        guard isEnabled else { return }
+        ["home.layout", "home.sort"].forEach(UserDefaults.standard.removeObject(forKey:))
+    }
+
     /// 테스트가 넘긴 문서를 Documents/UITest 에 쓰고 그 URL 을 돌려준다. 호스트에서 결과 파일을 검사할 수 있다.
     static func stagedDocument() -> URL? {
         guard isEnabled else { return nil }

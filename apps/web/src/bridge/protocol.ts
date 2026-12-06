@@ -83,6 +83,11 @@ export interface BridgeNotifications {
     fileName: string;
     sourceFormat: SourceFormat;
   };
+  /**
+   * 열린 문서 첫 쪽의 작은 그림(base64 JPEG). 문서를 연 뒤와 저장한 뒤에 보낸다.
+   * 네이티브는 파일이 있는 문서일 때 보관해 두고, 미리보기 그림이 없는 문서의 썸네일로 쓴다.
+   */
+  'document.thumbnail': { mimeType: 'image/jpeg'; data: string };
   'app.log': { level: 'debug' | 'info' | 'warn' | 'error'; message: string };
 }
 

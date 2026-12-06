@@ -3,6 +3,7 @@ package com.parkjeongseop.hwp.editor
 import android.content.res.AssetManager
 import android.webkit.WebResourceResponse
 import androidx.webkit.WebViewAssetLoader
+import com.parkjeongseop.hwp.fonts.UserFontStore
 import java.io.ByteArrayInputStream
 import java.io.IOException
 
@@ -51,6 +52,22 @@ class DocumentHandler(private val lookup: (String) -> ByteArray?) : WebViewAsset
     override fun handle(path: String): WebResourceResponse {
         val bytes = lookup(path.trimStart('/')) ?: return notFound()
         return WebResourceResponse("application/octet-stream", null, ByteArrayInputStream(bytes))
+    }
+}
+
+/** `/user-fonts/...`: 사용자가 넣은 글꼴 목록(index.json)과 파일. 웹 번들의 user-fonts.ts 가 읽는다. */
+class UserFontsHandler(private val store: UserFontStore) : WebViewAssetLoader.PathHandler {
+    override fun handle(path: String): WebResourceResponse {
+        val name = path.trimStart('/')
+        if (name == UserFontStore.INDEX_NAME) {
+            return WebResourceResponse("application/json", "utf-8", ByteArrayInputStream(store.indexJson().toByteArray()))
+        }
+        val file = store.file(name) ?: return notFound()
+        return try {
+            WebResourceResponse("application/octet-stream", null, file.inputStream())
+        } catch (_: IOException) {
+            notFound()
+        }
     }
 }
 

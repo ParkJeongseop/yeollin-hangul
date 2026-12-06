@@ -76,6 +76,11 @@ struct StateParams: Decodable {
     let sourceFormat: String
 }
 
+struct ThumbnailParams: Decodable {
+    let mimeType: String
+    let data: String
+}
+
 struct LogParams: Decodable {
     let level: String
     let message: String
