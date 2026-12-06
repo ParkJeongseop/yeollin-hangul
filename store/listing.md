@@ -19,7 +19,7 @@
 | 버전 | 1.0.0 (build 1) |
 | 카테고리 | Productivity (생산성) |
 | 지원 언어 | English (기본), 한국어 |
-| 개발자 연락 이메일 | parkjeongseop@parkjeongseop.com |
+| 개발자 연락 이메일 | parkjeongseop+hwp@parkjeongseop.com |
 | 개인정보처리방침 URL | https://github.com/ParkJeongseop/yeollin-hangul/blob/main/docs/PRIVACY.md |
 | 마케팅/지원 URL | https://github.com/ParkJeongseop/yeollin-hangul |
 | 가격 | 무료 (무광고, 인앱결제 없음) |

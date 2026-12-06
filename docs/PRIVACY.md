@@ -44,7 +44,7 @@ children.
 **Changes.** If this policy changes, the updated version will be posted at this
 same location with a revised date.
 
-**Contact.** parkjeongseop@parkjeongseop.com
+**Contact.** parkjeongseop+hwp@parkjeongseop.com
 
 ---
 
@@ -83,4 +83,4 @@ same location with a revised date.
 
 **변경.** 본 방침이 변경되면 동일한 위치에 갱신일과 함께 게시됩니다.
 
-**문의.** parkjeongseop@parkjeongseop.com
+**문의.** parkjeongseop+hwp@parkjeongseop.com
