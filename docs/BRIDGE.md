@@ -84,6 +84,7 @@ iOS 는 인쇄 포매터를 프린터 용지에 바로 맞추지 않는다. 포�
 | method | params | 용도 |
 | --- | --- | --- |
 | `document.stateChanged` | `dirty`, `hasDocument`, `pageCount`, `fileName`, `sourceFormat` | 제목, 저장 버튼 활성화, 닫기 전 확인 |
+| `document.thumbnail` | `mimeType`(`image/jpeg`), `data`(base64) | 문서 첫 쪽의 작은 그림. 문서를 연 뒤와 저장한 뒤에 보낸다. 네이티브는 파일이 있는 문서일 때 보관해 홈 썸네일로 쓴다 |
 | `app.log` | `level`, `message` | 웹 오류를 네이티브 로그로 남김 |
 
 ## 이벤트 (네이티브 → 웹)

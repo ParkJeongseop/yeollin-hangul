@@ -59,11 +59,16 @@ iOS 는 이 DOM 을 문서 쪽 크기 PDF 로 만든 뒤 인쇄하거나 공유�
 홈의 최근 문서 목록과 iOS 파일 앱 목록은 문서 첫 쪽 그림을 보여 준다. 한글이 저장할 때 문서에 넣어 둔 미리보기 그림
 (HWP 는 OLE 스트림 `PrvImage`, HWPX 는 ZIP 항목 `Preview/PrvImage.*`)을 `EmbeddedThumbnail` 이 꺼내 쓰고 엔진은 띄우지 않는다.
 같은 추출 코드가 iOS(`EmbeddedThumbnail.swift`)와 Android(`EmbeddedThumbnail.kt`)에 하나씩 있다.
-그림이 없는 문서는 기본 아이콘으로 보인다.
+
+그림이 없는 문서(다른 프로그램이 만든 파일 등)는 앱에서 한 번 열면 채워진다. 편집기가 문서를 연 뒤와 저장한 뒤에
+첫 쪽을 작게 그려 `document.thumbnail` 알림으로 보내고(`apps/web/src/thumbnail.ts`), 네이티브가 캐시 폴더에 보관한다
+(iOS `StoredThumbnails.swift`, Android `StoredThumbnails.kt`). 홈은 문서에 든 그림을 먼저 쓰고, 없거나 자리표시 그림이면(rhwp 는 HWPX 로 저장할 때 1x1 그림을 넣는다) 보관한 그림,
+그것도 없으면(아직 열어 본 적 없거나 시스템이 캐시를 비운 경우) 기본 아이콘을 보여 준다.
 
 - iOS 파일 앱: 썸네일 확장(`YeollinHangulThumbnail`)이 앱과 같은 코드를 쓴다.
 - Android 파일 앱: 넣을 수 없다. Android 는 앱이 파일 형식별 썸네일을 시스템에 내어 주는 장치가 없고,
   삼성 내 파일도 썸네일을 만드는 형식(이미지·동영상·오디오·APK·PDF)이 앱 안에 고정돼 있다.
+- iOS 파일 앱의 썸네일 확장은 보관한 그림을 쓰지 않는다(문서에 든 그림만 쓴다).
 - 홈 목록: 목록형과 아이콘형을 더 보기 메뉴에서 바꾼다. 고른 방식은 기기에 저장한다
   (iOS `@AppStorage("home.layout")`, Android `home` 환경설정의 `layout.grid`).
 

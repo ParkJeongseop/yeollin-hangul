@@ -56,6 +56,7 @@ import com.parkjeongseop.hwp.documents.DocumentFormat
 import com.parkjeongseop.hwp.documents.DocumentStore
 import com.parkjeongseop.hwp.documents.OpenedDocument
 import com.parkjeongseop.hwp.documents.RecentDocuments
+import com.parkjeongseop.hwp.documents.StoredThumbnails
 import com.parkjeongseop.hwp.media.ImageNormalizer
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
@@ -322,6 +323,16 @@ class EditorActivity : AppCompatActivity() {
                 hasDocument = message.params.optBoolean("hasDocument")
                 message.params.optString("fileName").takeIf { it.isNotEmpty() }?.let(::showTitle)
                 invalidateOptionsMenu()
+            }
+            "document.thumbnail" -> {
+                // 파일이 있는 문서만 보관한다. 새 문서는 저장한 뒤에 다시 온다.
+                val uri = document?.uri ?: return
+                if (message.params.optString("mimeType") != "image/jpeg") return
+                val data = message.params.optString("data")
+                lifecycleScope.launch(Dispatchers.IO) {
+                    runCatching { decodeBase64(data) }.getOrNull()
+                        ?.let { StoredThumbnails.of(this@EditorActivity).save(uri.toString(), it) }
+                }
             }
             "app.log" -> Log.i(TAG, "web[${message.params.optString("level")}] ${message.params.optString("message")}")
         }

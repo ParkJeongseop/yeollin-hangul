@@ -10,6 +10,7 @@ import android.widget.ImageView
 import com.parkjeongseop.hwp.R
 import com.parkjeongseop.hwp.documents.EmbeddedThumbnail
 import com.parkjeongseop.hwp.documents.RecentDocument
+import com.parkjeongseop.hwp.documents.StoredThumbnails
 import java.io.ByteArrayOutputStream
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -18,10 +19,12 @@ import kotlinx.coroutines.withContext
 
 /**
  * 최근 문서의 썸네일을 읽어 [ImageView] 에 넣는다.
- * 문서에 저장된 미리보기 그림을 쓰고, 없으면 문서 아이콘을 남긴다.
+ * 문서에 저장된 미리보기 그림을 쓰고, 없으면 편집기에서 열었을 때 보관해 둔 첫 쪽 그림을,
+ * 그것도 없으면 문서 아이콘을 남긴다.
  */
 class ThumbnailLoader(context: Context, private val scope: CoroutineScope) {
     private val context = context.applicationContext
+    private val stored = StoredThumbnails.of(context)
     private val cache = object : LruCache<String, Bitmap>(CACHE_BYTES) {
         override fun sizeOf(key: String, value: Bitmap): Int = value.byteCount
     }
@@ -30,7 +33,8 @@ class ThumbnailLoader(context: Context, private val scope: CoroutineScope) {
     private val io = Dispatchers.IO.limitedParallelism(2)
 
     fun bind(view: ImageView, item: RecentDocument) {
-        val key = "${item.uri}|${item.openedAt}"
+        // 보관한 그림이 새로 생기거나 바뀌면 다시 읽도록 그 시각도 열쇠에 넣는다.
+        val key = "${item.uri}|${item.openedAt}|${stored.modified(item.uri.toString())}"
         view.tag = key
         val cached = cache.get(key)
         if (cached != null) return show(view, cached)
@@ -67,11 +71,15 @@ class ThumbnailLoader(context: Context, private val scope: CoroutineScope) {
     }
 
     private fun decode(item: RecentDocument): Bitmap? {
-        val document = readLimited(item) ?: return null
-        val image = EmbeddedThumbnail.imageBytes(document) ?: return null
+        // 문서에 든 그림을 먼저 쓴다. 없거나 자리표시 그림(1x1)이면 편집기가 보관해 둔 첫 쪽 그림을 쓴다.
+        val embedded = runCatching { readLimited(item)?.let(EmbeddedThumbnail::imageBytes) }.getOrNull()
+        return embedded?.let(::decodeUsable) ?: stored.read(item.uri.toString())?.let(::decodeUsable)
+    }
+
+    private fun decodeUsable(image: ByteArray): Bitmap? {
         val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
         BitmapFactory.decodeByteArray(image, 0, image.size, bounds)
-        if (bounds.outWidth <= 0 || bounds.outHeight <= 0) return null
+        if (minOf(bounds.outWidth, bounds.outHeight) < MIN_USABLE_PIXELS) return null
         var sample = 1
         while (bounds.outWidth / (sample * 2) >= TARGET_PIXELS && bounds.outHeight / (sample * 2) >= TARGET_PIXELS) sample *= 2
         return BitmapFactory.decodeByteArray(image, 0, image.size, BitmapFactory.Options().apply { inSampleSize = sample })
@@ -96,5 +104,7 @@ class ThumbnailLoader(context: Context, private val scope: CoroutineScope) {
         const val MAX_DOCUMENT_BYTES = 48 * 1024 * 1024
         /** 아이콘형 칸(96x124dp)을 고밀도 화면에서 채울 만한 짧은 변 픽셀 수. */
         const val TARGET_PIXELS = 300
+        /** 이보다 작은 그림은 미리보기로 쓰지 않는다. rhwp 가 HWPX 로 저장할 때 1x1 자리표시 그림을 넣기 때문이다. */
+        const val MIN_USABLE_PIXELS = 16
     }
 }

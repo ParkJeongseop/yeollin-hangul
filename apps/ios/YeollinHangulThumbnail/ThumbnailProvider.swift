@@ -5,7 +5,8 @@ import UIKit
 final class ThumbnailProvider: QLThumbnailProvider {
     override func provideThumbnail(for request: QLFileThumbnailRequest, _ handler: @escaping (QLThumbnailReply?, Error?) -> Void) {
         guard let data = EmbeddedThumbnail.imageData(contentsOf: request.fileURL),
-              let image = UIImage(data: data), image.size.width > 0, image.size.height > 0 else {
+              let image = UIImage(data: data),
+              min(image.size.width, image.size.height) * image.scale >= EmbeddedThumbnail.minimumUsablePixels else {
             // 그림이 없는 문서는 시스템 기본 아이콘으로 둔다.
             handler(nil, nil)
             return

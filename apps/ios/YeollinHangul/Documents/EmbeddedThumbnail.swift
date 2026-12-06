@@ -1,4 +1,5 @@
 import Compression
+import CoreGraphics
 import Foundation
 
 /// 문서에 저장돼 있는 미리보기 그림을 꺼낸다. 엔진을 띄우지 않으므로 썸네일 확장에서도 가볍게 쓴다.
@@ -8,6 +9,8 @@ import Foundation
 enum EmbeddedThumbnail {
     /// 이보다 큰 그림은 썸네일로 보지 않는다(깨진 파일이 큰 메모리를 요구하지 못하게 한다).
     private static let maximumImageBytes = 16 * 1024 * 1024
+    /// 이보다 작은 그림은 미리보기로 쓰지 않는다. rhwp 가 HWPX 로 저장할 때 1x1 자리표시 그림을 넣기 때문이다.
+    static let minimumUsablePixels: CGFloat = 16
 
     static func imageData(contentsOf url: URL) -> Data? {
         guard let data = try? Data(contentsOf: url, options: .mappedIfSafe) else { return nil }

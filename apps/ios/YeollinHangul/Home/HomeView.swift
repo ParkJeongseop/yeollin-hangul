@@ -107,7 +107,7 @@ struct HomeView: View {
                             model.openRecent(item)
                         } label: {
                             HStack(spacing: 12) {
-                                DocumentThumbnailView(item: item, resolve: recents.resolve)
+                                DocumentThumbnailView(item: item, resolve: recents.resolve, revision: recents.thumbnailRevision)
                                 VStack(alignment: .leading, spacing: 2) {
                                     Text(item.name)
                                         .foregroundStyle(.primary)
@@ -140,7 +140,8 @@ struct HomeView: View {
                             model.openRecent(item)
                         } label: {
                             VStack(spacing: 6) {
-                                DocumentThumbnailView(item: item, resolve: recents.resolve, size: DocumentThumbnailView.gridSize)
+                                DocumentThumbnailView(item: item, resolve: recents.resolve, size: DocumentThumbnailView.gridSize,
+                                                      revision: recents.thumbnailRevision)
                                 Text(item.name)
                                     .font(.caption)
                                     .foregroundStyle(.primary)

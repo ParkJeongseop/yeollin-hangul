@@ -11,14 +11,22 @@ struct RecentDocument: Identifiable, Codable, Equatable {
 @MainActor
 final class RecentDocumentsStore: ObservableObject {
     @Published private(set) var items: [RecentDocument] = []
+    /// 보관한 썸네일이 바뀔 때마다 올라간다. 홈 목록이 그림을 다시 읽는 신호로 쓴다.
+    @Published private(set) var thumbnailRevision = 0
 
     private let defaultsKey = "recentDocuments.v1"
     private let limit = 30
+    private var thumbnailObserver: NSObjectProtocol?
 
     init() {
         if let data = UserDefaults.standard.data(forKey: defaultsKey),
            let decoded = try? JSONDecoder().decode([RecentDocument].self, from: data) {
             items = decoded
+        }
+        thumbnailObserver = NotificationCenter.default.addObserver(
+            forName: StoredThumbnails.didChange, object: nil, queue: .main
+        ) { [weak self] _ in
+            MainActor.assumeIsolated { self?.thumbnailRevision += 1 }
         }
     }
 
