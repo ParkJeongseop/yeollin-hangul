@@ -41,6 +41,9 @@ cd apps/android
 ./gradlew bundleRelease        # app/build/outputs/bundle/release/app-release.aab
 ```
 
+릴리스 빌드는 R8 로 줄이고 난독화한다. 대응표(`mapping.txt`)는 AAB 안에 함께 들어가므로 따로 올리지 않는다.
+리플렉션으로 찾는 클래스를 새로 쓰게 되면 `app/proguard-rules.pro` 에 유지 규칙을 넣는다.
+
 ### Play Console
 
 1. Play Console 에서 앱을 새로 만든다(패키지 `com.parkjeongseop.hwp`). 앱 만들기는 API 가 없다.

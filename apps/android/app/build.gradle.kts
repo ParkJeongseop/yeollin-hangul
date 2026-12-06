@@ -37,7 +37,10 @@ android {
     buildTypes {
         release {
             signingConfig = signingConfigs.findByName("release")
-            isMinifyEnabled = false
+            // R8 로 쓰지 않는 코드와 자원을 덜어 낸다. 난독화 대응표(mapping.txt)는 AAB 에 함께 들어가
+            // Play 가 비정상 종료 기록을 원래 이름으로 풀어 보여 준다.
+            isMinifyEnabled = true
+            isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
         }
     }
