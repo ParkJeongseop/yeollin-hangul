@@ -44,7 +44,12 @@ final class RecentDocumentsStore: ObservableObject {
         guard let bookmark = try? url.bookmarkData(options: [], includingResourceValuesForKeys: nil, relativeTo: nil) else {
             return
         }
-        var next = items.filter { resolve($0)?.standardizedFileURL != url.standardizedFileURL }
+        let path = url.identityPath
+        // 같은 파일의 예전 기록은 뺀다. 파일이 새로 쓰여 북마크가 더는 풀리지 않는 기록도 이름이 같으면 같은 파일로 본다.
+        var next = items.filter { item in
+            guard let resolved = resolve(item) else { return item.name != url.lastPathComponent }
+            return resolved.identityPath != path
+        }
         next.insert(RecentDocument(name: url.lastPathComponent, bookmark: bookmark, openedAt: Date()), at: 0)
         items = Array(next.prefix(limit))
         persist()

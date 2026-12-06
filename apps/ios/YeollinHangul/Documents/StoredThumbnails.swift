@@ -34,11 +34,17 @@ enum StoredThumbnails {
     }
 
     /// 파일 경로를 해시한 이름으로 둔다. 경로에 든 글자와 길이에 상관없이 안전한 파일 이름이 된다.
-    /// 같은 파일도 얻은 길에 따라 한글 자모 표기(조합형·완성형)와 심볼릭 링크 표기가 달라지므로 하나로 맞춘다.
     private static func fileURL(for url: URL) -> URL {
-        let path = url.standardizedFileURL.resolvingSymlinksInPath().path.precomposedStringWithCanonicalMapping
-        let digest = SHA256.hash(data: Data(path.utf8))
+        let digest = SHA256.hash(data: Data(url.identityPath.utf8))
         let name = digest.map { String(format: "%02x", $0) }.joined()
         return directory.appendingPathComponent("\(name).jpg")
+    }
+}
+
+extension URL {
+    /// 같은 파일인지 견줄 때 쓰는 경로. 같은 파일도 얻은 길(파일 선택, 북마크 복원)에 따라 한글 자모 표기
+    /// (조합형·완성형)와 심볼릭 링크 표기가 달라지므로 하나로 맞춘다.
+    var identityPath: String {
+        standardizedFileURL.resolvingSymlinksInPath().path.precomposedStringWithCanonicalMapping
     }
 }
