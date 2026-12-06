@@ -9,6 +9,8 @@
     <string name="action_share">공유</string>
     <string name="action_export_pdf">PDF로 내보내기</string>
     <string name="action_print">인쇄</string>
+    <string name="action_licenses">오픈소스 라이선스</string>
+    <string name="licenses_unavailable">라이선스 고지문을 불러오지 못했습니다.</string>
     <string name="home_recent">최근 문서</string>
     <string name="home_empty_title">한글 문서를 열어 보세요</string>
     <string name="home_empty_body">파일 앱이나 카카오톡에서 HWP·HWPX 파일을 열린한글로 열 수도 있습니다.</string>

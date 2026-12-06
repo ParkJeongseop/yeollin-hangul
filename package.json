@@ -9,7 +9,8 @@
   "scripts": {
     "build:web": "pnpm --filter @yeollin/web build",
     "sync:web": "node scripts/sync-web.mjs",
-    "build": "pnpm run build:web && pnpm run sync:web",
+    "build:licenses": "node scripts/build-licenses.mjs",
+    "build": "pnpm run build:web && pnpm run sync:web && pnpm run build:licenses",
     "test": "pnpm --filter @yeollin/web test && node --test scripts/tests/*.test.mjs",
     "typecheck": "pnpm --filter @yeollin/web typecheck",
     "verify:upstream": "node scripts/verify-upstream.mjs"

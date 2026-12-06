@@ -5,6 +5,7 @@ struct HomeView: View {
     @EnvironmentObject private var model: AppModel
     @ObservedObject var recents: RecentDocumentsStore
     @State private var importing = false
+    @State private var showingLicenses = false
 
     var body: some View {
         NavigationStack {
@@ -58,6 +59,17 @@ struct HomeView: View {
                     }
                     .accessibilityIdentifier("home.open")
                 }
+                ToolbarItem(placement: .secondaryAction) {
+                    Button {
+                        showingLicenses = true
+                    } label: {
+                        Label("오픈소스 라이선스", systemImage: "doc.plaintext")
+                    }
+                    .accessibilityIdentifier("home.licenses")
+                }
+            }
+            .sheet(isPresented: $showingLicenses) {
+                LicensesView()
             }
             .task {
                 // 첫 프레임이 창에 붙은 다음 대기 중인 열기 요청을 처리한다.

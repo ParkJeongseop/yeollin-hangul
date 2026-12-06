@@ -14,7 +14,7 @@
 git clone --recurse-submodules https://github.com/ParkJeongseop/yeollin-hangul.git
 cd yeollin-hangul
 pnpm install --frozen-lockfile
-pnpm run build          # 웹 번들을 만들고 iOS·Android 로 복사
+pnpm run build          # 웹 번들과 오픈소스 고지문을 만들어 iOS·Android 로 복사
 ```
 
 ## 웹 번들

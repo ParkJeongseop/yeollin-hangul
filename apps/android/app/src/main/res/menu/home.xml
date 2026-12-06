@@ -9,4 +9,8 @@
         android:id="@+id/action_open"
         android:title="@string/action_open"
         app:showAsAction="always|withText" />
+    <item
+        android:id="@+id/action_licenses"
+        android:title="@string/action_licenses"
+        app:showAsAction="never" />
 </menu>

@@ -71,6 +71,10 @@ class MainActivity : AppCompatActivity() {
             openDocument.launch(OPEN_MIME_TYPES)
             true
         }
+        R.id.action_licenses -> {
+            startActivity(Intent(this, LicensesActivity::class.java))
+            true
+        }
         else -> super.onOptionsItemSelected(item)
     }
 

@@ -54,6 +54,11 @@ iOS 는 이 DOM 을 문서 쪽 크기 PDF 로 만든 뒤 인쇄하거나 공유�
 파일 형식은 확장자를 먼저 보고, 없거나 다르면 서명(OLE, ZIP, `<HWPML`)으로 판정한다.
 메신저가 `application/octet-stream` 으로 넘긴 파일도 서명이 맞으면 연다.
 
+## 오픈소스 고지
+
+홈 화면의 "오픈소스 라이선스"가 `licenses.txt` 를 보여 준다. `scripts/build-licenses.mjs` 가 upstream, WASM 패키지 고지,
+번들 글꼴 라이선스, 웹·Android 라이브러리 고지를 합쳐 만들고 `pnpm run build` 에 포함된다. 의존성을 추가하면 이 스크립트에도 넣는다.
+
 ## 아직 없는 것
 
 - iOS Quick Look 미리보기·썸네일 확장. alhangeul-macos 의 `RustBridge`/`RhwpCoreBridge` 를 iOS 타깃으로 옮겨 붙인다.
