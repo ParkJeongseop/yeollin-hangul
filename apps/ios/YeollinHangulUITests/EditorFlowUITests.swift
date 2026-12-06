@@ -81,6 +81,59 @@ final class EditorFlowUITests: XCTestCase {
         snapshot("03-home-with-recent")
     }
 
+    // MARK: - 홈 화면
+
+    func test10_HomeSwitchesLayoutSortsSearchesAndShowsFonts() throws {
+        try launch(document: Self.hwpSample, as: Self.hwpName)
+        waitForDiagnostics("pages:6", timeout: Self.firstLaunchTimeout)
+        // 편집기가 첫 쪽 그림을 보내면 홈이 미리보기 그림이 없는 문서의 썸네일로 쓴다.
+        waitForLog("thumbnail stored", timeout: 60)
+        app.buttons["editor.close"].tap()
+        XCTAssertTrue(app.buttons["home.new"].waitForExistence(timeout: 30), "닫으면 홈으로 돌아가야 한다")
+        let recent = app.staticTexts[Self.hwpName]
+        XCTAssertTrue(recent.waitForExistence(timeout: 10), "최근 문서에 남아야 한다")
+
+        // 보기 방식: 두 번 바꾸면 처음으로 돌아오고, 그 사이에도 문서가 보여야 한다.
+        let firstLayout = tapHomeMenu(anyOf: ["아이콘으로 보기", "목록으로 보기"])
+        XCTAssertTrue(recent.waitForExistence(timeout: 10), "보기 방식을 바꿔도 문서가 보여야 한다")
+        snapshot("10-home-layout-switched")
+        let secondLayout = tapHomeMenu(anyOf: ["아이콘으로 보기", "목록으로 보기"])
+        XCTAssertNotEqual(firstLayout, secondLayout, "메뉴는 지금 보기의 반대쪽을 권해야 한다")
+        XCTAssertTrue(recent.waitForExistence(timeout: 10))
+
+        // 정렬
+        let firstSort = tapHomeMenu(anyOf: ["이름순으로 정렬", "최근 연 순서로 정렬"])
+        XCTAssertTrue(recent.waitForExistence(timeout: 10), "정렬을 바꿔도 문서가 보여야 한다")
+        let secondSort = tapHomeMenu(anyOf: ["이름순으로 정렬", "최근 연 순서로 정렬"])
+        XCTAssertNotEqual(firstSort, secondSort)
+
+        // 검색
+        let search = app.searchFields.firstMatch
+        XCTAssertTrue(search.waitForExistence(timeout: 10), "검색 칸이 있어야 한다")
+        search.tap()
+        search.typeText("zzz-no-such-name")
+        XCTAssertTrue(app.descendants(matching: .any)["home.noResults"].waitForExistence(timeout: 10),
+                      "맞는 문서가 없으면 그렇게 알려야 한다")
+        XCTAssertFalse(recent.exists, "검색어에 맞지 않는 문서는 숨겨야 한다")
+        snapshot("10-home-search-empty")
+        // 검색 닫기 단추는 시스템이 만든다. 문구로 찾고, 없으면 검색 칸과 같은 높이의 화면 오른쪽 끝을 누른다.
+        if let close = ["닫기", "취소"].map({ app.buttons[$0].firstMatch }).first(where: { $0.exists }) {
+            close.tap()
+        } else {
+            let window = app.windows.firstMatch.frame
+            app.coordinate(withNormalizedOffset: .zero)
+                .withOffset(CGVector(dx: window.maxX - 32, dy: search.frame.midY)).tap()
+        }
+        XCTAssertTrue(recent.waitForExistence(timeout: 10), "검색을 끝내면 문서가 다시 보여야 한다")
+
+        // 글꼴 관리
+        tapHomeMenu(anyOf: ["글꼴 관리"])
+        XCTAssertTrue(app.buttons["fonts.add"].waitForExistence(timeout: 10), "글꼴 관리 화면이 떠야 한다")
+        snapshot("10-fonts")
+        app.buttons["닫기"].firstMatch.tap()
+        XCTAssertTrue(app.buttons["home.new"].waitForExistence(timeout: 10))
+    }
+
     // MARK: - 인쇄·PDF·공유
 
     func test04_PrintShowsSystemPrintSheetWithDocumentPages() throws {
@@ -250,6 +303,31 @@ final class EditorFlowUITests: XCTestCase {
             Thread.sleep(forTimeInterval: 0.5)
         }
         XCTFail("'\(text)' 을(를) 기다렸지만 현재 상태는 \(currentState())", file: file, line: line)
+    }
+
+    /// 홈의 더 보기 메뉴를 열고 `titles` 가운데 보이는 항목을 누른다. 누른 항목의 문구를 돌려준다.
+    /// 보기·정렬 설정은 기기에 남으므로 지금 어느 쪽이든 동작하도록 두 문구를 모두 받는다.
+    @discardableResult
+    private func tapHomeMenu(anyOf titles: [String], file: StaticString = #filePath, line: UInt = #line) -> String {
+        // 더 보기 단추는 시스템이 만들어 식별자가 없다. 문구로 찾고, 없으면 "열기" 단추 바로 오른쪽을 누른다.
+        let more = app.buttons["더 보기"].firstMatch
+        if more.exists {
+            more.tap()
+        } else {
+            let open = app.buttons["home.open"]
+            open.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+                .withOffset(CGVector(dx: 58, dy: 0)).tap()
+        }
+        let deadline = Date().addingTimeInterval(10)
+        while Date() < deadline {
+            if let title = titles.first(where: { app.buttons[$0].exists }) {
+                app.buttons[title].firstMatch.tap()
+                return title
+            }
+            Thread.sleep(forTimeInterval: 0.3)
+        }
+        XCTFail("홈 메뉴에서 \(titles) 을(를) 찾지 못했다", file: file, line: line)
+        return ""
     }
 
     private func openMoreMenu(_ path: [String]) {
