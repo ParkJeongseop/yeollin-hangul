@@ -36,6 +36,9 @@ upstream `rhwp-studio/src/main.ts` 의 플러그인 allowlist 는 프로덕션�
   `apps/web/src/font-prompt.ts` 가 창이 뜨는 순간 "대체 글꼴로 보기"를 대신 누른다. 창의 클래스(`modal-overlay`, `dialog-title`,
   `dialog-footer .dialog-btn`)와 제목 문구 키에 기대므로 upstream 을 올릴 때 `tests/font-prompt.test.ts` 가 깨지는지 본다.
 - 터치 기기에서 메뉴·도구 상자를 한 번 탭으로 쓰는 처리. 지금은 `apps/web/src/touch-menu.ts` 가 탭을 마우스 순서로 바꿔 보낸다.
+- 호스트 글꼴을 인쇄용 SVG 에서도 실제 이름으로 쓰게 하는 처리. 사용자 글꼴은 `window.rhwpStudio.fonts.setProvider` 로 올리는데
+  (`apps/web/src/user-fonts.ts`), 인쇄 경로는 CSS 글꼴 이름으로 찾아서 `@/core/sfnt-face.ts` 의 `normalizeFontFaceData` 로
+  면을 뽑아 한 번 더 등록한다. upstream 을 올릴 때 이 두 곳(`fonts.setProvider` 의 계약, `normalizeFontFaceData`)이 그대로인지 본다.
 
 ## WASM
 

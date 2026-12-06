@@ -20,6 +20,7 @@
 | 네이티브 → 웹 | `callAsyncJavaScript("window.__yeollinBridge.receive(message)")` | `JavaScriptReplyProxy.postMessage(json)` → `yeollinNative.onmessage` |
 | 웹 자원 | `yeollin://app/...` (`WKURLSchemeHandler`, 앱 번들 `web/`) | `https://appassets.androidplatform.net/web/...` (`WebViewAssetLoader`, `assets/web/`) |
 | 문서 바이트 | `yeollin://app/__document/<token>` | `https://appassets.androidplatform.net/__document/<token>` |
+| 사용자 글꼴 | `yeollin://app/user-fonts/index.json`, `…/user-fonts/<id>` | `https://appassets.androidplatform.net/user-fonts/index.json`, `…/user-fonts/<id>` |
 
 네이티브 셸이 없으면(데스크톱 브라우저에서 `pnpm --filter @yeollin/web dev`) 웹은 `web-fallback.ts` 로
 다운로드·`window.print()` 를 흉내 낸다. 개발 확인용이다.

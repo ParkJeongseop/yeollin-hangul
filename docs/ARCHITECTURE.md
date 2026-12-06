@@ -67,6 +67,22 @@ iOS 는 이 DOM 을 문서 쪽 크기 PDF 로 만든 뒤 인쇄하거나 공유�
 - 홈 목록: 목록형과 아이콘형을 더 보기 메뉴에서 바꾼다. 고른 방식은 기기에 저장한다
   (iOS `@AppStorage("home.layout")`, Android `home` 환경설정의 `layout.grid`).
 
+## 글꼴
+
+문서에 쓰인 글꼴이 기기에 없으면 번들 글꼴로 바꿔 보여 준다. 사용자가 가진 글꼴 파일(TTF, OTF, TTC)을 홈의
+"글꼴 관리"에서 넣으면 그 글꼴로 보이고 인쇄된다. 한컴 글꼴처럼 재배포할 수 없는 글꼴은 앱에 넣지 않고 이 길로만 쓴다.
+
+- 보관: 앱 전용 폴더에 파일 그대로 둔다(iOS `Application Support/Fonts`, Android `filesDir/fonts`).
+  가져올 때 서명(SFNT, `OTTO`, `true`, `ttcf`)과 크기(64MB 이하)만 확인한다. iOS `UserFonts.swift`, Android `UserFontStore.kt`.
+- 전달: 브리지 메시지가 아니라 웹 자원 경로다. `/user-fonts/index.json` 이 목록(`{ fonts: [{ id, name, size, modified }] }`),
+  `/user-fonts/<id>` 가 파일 바이트다.
+- 화면: `apps/web/src/user-fonts.ts` 가 파일마다 이름 테이블을 읽어(`sfnt-names.ts`, 결과는 localStorage 에 캐시)
+  upstream 의 호스트 글꼴 통로 `window.rhwpStudio.fonts.setProvider` 에 올린다. 한글·영문 이름을 모두 별칭으로 넣어
+  문서가 어느 이름으로 가리켜도 찾는다. 글꼴 바이트는 upstream 이 필요한 면만 가져간다.
+- 인쇄·PDF: 인쇄용 SVG 는 CSS 글꼴에서 이름을 찾으므로, 인쇄 직전에 SVG 에 이름이 나오는 글꼴만
+  `document.fonts` 에 실제 이름으로 등록한다(`loadUserFontsForPrint`).
+- 글꼴 목록은 편집기를 띄울 때 한 번 읽는다. 추가·삭제는 다음에 문서를 열 때 반영된다.
+
 ## 언어
 
 한국어와 영어를 지원한다. 기기 언어가 한국어면 한국어, 그 밖에는 영어로 보인다.

@@ -10,6 +10,7 @@
  * DOM 구성과 SVG 정리 규칙은 HOP(golbin/hop, MIT)의 print-dialog 를 바탕으로 했다.
  */
 import type { CommandServices } from '@/command/types';
+import { loadUserFontsForPrint } from './user-fonts';
 
 export const PRINT_ROOT_ID = 'yeollin-print-root';
 const PRINT_STYLE_ID = 'yeollin-print-style';
@@ -44,6 +45,9 @@ export async function preparePrintDocument(
   const first = pages[0].info;
   const pageWidthMm = round1((first.width * MM_PER_INCH) / PX_PER_INCH);
   const pageHeightMm = round1((first.height * MM_PER_INCH) / PX_PER_INCH);
+
+  // 사용자가 넣은 글꼴은 SVG 가 찾는 이름으로 먼저 등록해 둔다(인쇄 포매터는 로드를 기다려 주지 않는다).
+  await loadUserFontsForPrint(pages.map((page) => page.svg));
 
   removePrintDocument();
   const root = mountPrintShell(pageWidthMm, pageHeightMm);

@@ -54,4 +54,14 @@
     <string name="overwrite_keep_original">원본을 지키려면 취소한 뒤 다른 이름으로 저장하세요.</string>
     <string name="action_view_as_icons">아이콘으로 보기</string>
     <string name="action_view_as_list">목록으로 보기</string>
+    <string name="action_fonts">글꼴 관리</string>
+    <string name="fonts_add">추가</string>
+    <string name="fonts_empty">추가한 글꼴이 없습니다</string>
+    <string name="fonts_note">문서에 쓰인 글꼴이 기기에 없으면 비슷한 글꼴로 바꿔 보여 줍니다. 가지고 있는 글꼴 파일(TTF, OTF, TTC)을 추가하면 그 글꼴로 보이고 인쇄됩니다. 추가한 글꼴은 다음에 문서를 열 때부터 적용됩니다. 글꼴을 누르면 지울 수 있습니다.\n\n사용 권한이 있는 글꼴만 추가하세요. 글꼴은 이 기기의 열린한글 안에만 저장됩니다.</string>
+    <string name="fonts_remove">지우기</string>
+    <string name="fonts_remove_message">%1$s 글꼴을 지울까요?</string>
+    <string name="fonts_error_title">일부 파일을 추가하지 못했습니다</string>
+    <string name="fonts_error_not_font">%1$s: TTF, OTF, TTC 글꼴 파일이 아닙니다.</string>
+    <string name="fonts_error_too_large">%1$s: 파일이 너무 큽니다.</string>
+    <string name="fonts_error_unreadable">%1$s: 파일을 읽을 수 없습니다.</string>
 </resources>

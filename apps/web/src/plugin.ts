@@ -32,6 +32,7 @@ import {
 import { preparePrintDocument } from './print-document';
 import { installTouchMenu } from './touch-menu';
 import { installFontPromptAutoAnswer } from './font-prompt';
+import { installUserFonts } from './user-fonts';
 import { msg } from './messages';
 
 /** upstream `main.ts` 의 플러그인 allowlist 가 받아 주는 id. docs/UPSTREAM.md 참고. */
@@ -93,6 +94,11 @@ class YeollinHost {
     this.installImageInsertInterception();
     installTouchMenu();
     installFontPromptAutoAnswer();
+    void installUserFonts()
+      .then((faces) => {
+        if (faces > 0) this.bridge.notify('app.log', { level: 'info', message: `user fonts registered faces=${faces}` });
+      })
+      .catch((error) => console.warn('[yeollin] 사용자 글꼴을 연결하지 못했습니다.', error));
     this.host.events.on('document-dirty-changed', (payload) => {
       this.session.dirty = Boolean((payload as { dirty?: boolean } | undefined)?.dirty);
       this.publishState();

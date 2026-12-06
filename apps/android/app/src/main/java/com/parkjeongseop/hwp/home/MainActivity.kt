@@ -22,6 +22,7 @@ import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.parkjeongseop.hwp.R
+import com.parkjeongseop.hwp.fonts.FontsActivity
 import com.parkjeongseop.hwp.documents.DocumentStore
 import com.parkjeongseop.hwp.documents.RecentDocument
 import com.parkjeongseop.hwp.documents.RecentDocuments
@@ -88,6 +89,10 @@ class MainActivity : AppCompatActivity() {
             preferences.edit().putBoolean(KEY_GRID, grid).apply()
             applyLayout()
             invalidateOptionsMenu()
+            true
+        }
+        R.id.action_fonts -> {
+            startActivity(Intent(this, FontsActivity::class.java))
             true
         }
         R.id.action_licenses -> {

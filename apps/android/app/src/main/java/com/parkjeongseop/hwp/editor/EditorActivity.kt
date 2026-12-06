@@ -42,6 +42,8 @@ import androidx.webkit.WebViewCompat
 import androidx.webkit.WebViewFeature
 import com.parkjeongseop.hwp.BuildConfig
 import com.parkjeongseop.hwp.R
+import com.parkjeongseop.hwp.fonts.FontsActivity
+import com.parkjeongseop.hwp.fonts.UserFontStore
 import com.parkjeongseop.hwp.bridge.BridgeCodec
 import com.parkjeongseop.hwp.bridge.BridgeException
 import com.parkjeongseop.hwp.bridge.BridgeProtocol
@@ -229,6 +231,7 @@ class EditorActivity : AppCompatActivity() {
             .setDomain(BridgeProtocol.ASSET_HOST)
             .addPathHandler(BridgeProtocol.WEB_PATH, WebAssetHandler(assets))
             .addPathHandler(BridgeProtocol.DOCUMENT_PATH, DocumentHandler { token -> documentBytes[token] })
+            .addPathHandler(BridgeProtocol.USER_FONTS_PATH, UserFontsHandler(UserFontStore(FontsActivity.directory(this))))
             .build()
 
         webView.webViewClient = object : WebViewClient() {

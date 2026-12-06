@@ -14,6 +14,10 @@
         android:title="@string/action_view_as_icons"
         app:showAsAction="never" />
     <item
+        android:id="@+id/action_fonts"
+        android:title="@string/action_fonts"
+        app:showAsAction="never" />
+    <item
         android:id="@+id/action_licenses"
         android:title="@string/action_licenses"
         app:showAsAction="never" />

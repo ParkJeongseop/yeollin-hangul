@@ -62,3 +62,15 @@
 "아이콘으로 보기" = "View as Icons";
 "목록으로 보기" = "View as List";
 "최근 문서에서 지우기" = "Remove from Recent";
+
+/* 글꼴 관리 */
+"글꼴 관리" = "Fonts";
+"글꼴 추가" = "Add Font";
+"추가한 글꼴" = "Added Fonts";
+"추가한 글꼴이 없습니다" = "No fonts added";
+"문서에 쓰인 글꼴이 기기에 없으면 비슷한 글꼴로 바꿔 보여 줍니다. 가지고 있는 글꼴 파일(TTF, OTF, TTC)을 추가하면 그 글꼴로 보이고 인쇄됩니다. 추가한 글꼴은 다음에 문서를 열 때부터 적용됩니다.\n\n사용 권한이 있는 글꼴만 추가하세요. 글꼴은 이 기기의 열린한글 안에만 저장됩니다." = "When a document uses a font this device doesn't have, a similar font is shown instead. Add your own font files (TTF, OTF, TTC) to display and print with them. Added fonts apply the next time you open a document.\n\nOnly add fonts you have the right to use. Fonts are stored only inside Yeollin Hangul on this device.";
+"일부 파일을 추가하지 못했습니다" = "Some files could not be added";
+"%@: TTF, OTF, TTC 글꼴 파일이 아닙니다." = "%@: Not a TTF, OTF, or TTC font file.";
+"%@: 파일이 너무 큽니다." = "%@: The file is too large.";
+"%@: 파일을 읽을 수 없습니다." = "%@: Can't read the file.";
+"%@ 외 %lld개" = "%@ and %lld more";

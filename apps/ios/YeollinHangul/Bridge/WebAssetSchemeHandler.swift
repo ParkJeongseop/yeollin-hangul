@@ -6,6 +6,7 @@ import WebKit
 ///
 /// 원격 서버가 없으므로 문서 내용이 앱 밖으로 나가지 않는다.
 /// `/__document/<token>` 은 upstream studio 의 `?url=` 로드 경로가 읽는 문서 바이트다.
+/// `/user-fonts/...` 는 사용자가 넣은 글꼴 목록과 파일이다(`UserFonts`).
 final class WebAssetSchemeHandler: NSObject, WKURLSchemeHandler {
     private let webRoot: URL
     private var documents: [String: Data] = [:]
@@ -34,6 +35,16 @@ final class WebAssetSchemeHandler: NSObject, WKURLSchemeHandler {
                 return
             }
             respond(urlSchemeTask, url: url, status: 200, mimeType: "application/octet-stream", data: data)
+            return
+        }
+
+        if path.hasPrefix(UserFonts.pathPrefix) {
+            // 사용자가 넣은 글꼴. 목록(index.json)과 파일 바이트를 웹 번들의 user-fonts.ts 가 읽는다.
+            if let found = UserFonts.response(forPath: path) {
+                respond(urlSchemeTask, url: url, status: 200, mimeType: found.mimeType, data: found.data)
+            } else {
+                respond(urlSchemeTask, url: url, status: 404, mimeType: "text/plain", data: Data())
+            }
             return
         }
 

@@ -54,4 +54,14 @@
     <string name="overwrite_keep_original">To keep the original, cancel and use Save As.</string>
     <string name="action_view_as_icons">View as Icons</string>
     <string name="action_view_as_list">View as List</string>
+    <string name="action_fonts">Fonts</string>
+    <string name="fonts_add">Add</string>
+    <string name="fonts_empty">No fonts added</string>
+    <string name="fonts_note">When a document uses a font this device doesn\'t have, a similar font is shown instead. Add your own font files (TTF, OTF, TTC) to display and print with them. Added fonts apply the next time you open a document. Tap a font to remove it.\n\nOnly add fonts you have the right to use. Fonts are stored only inside Yeollin Hangul on this device.</string>
+    <string name="fonts_remove">Remove</string>
+    <string name="fonts_remove_message">Remove %1$s?</string>
+    <string name="fonts_error_title">Some files could not be added</string>
+    <string name="fonts_error_not_font">%1$s: Not a TTF, OTF, or TTC font file.</string>
+    <string name="fonts_error_too_large">%1$s: The file is too large.</string>
+    <string name="fonts_error_unreadable">%1$s: Can\'t read the file.</string>
 </resources>

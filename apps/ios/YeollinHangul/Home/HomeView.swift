@@ -6,6 +6,7 @@ struct HomeView: View {
     @ObservedObject var recents: RecentDocumentsStore
     @State private var importing = false
     @State private var showingLicenses = false
+    @State private var showingFonts = false
     @AppStorage("home.layout") private var layout: HomeLayout = .list
 
     var body: some View {
@@ -48,6 +49,14 @@ struct HomeView: View {
                 }
                 ToolbarItem(placement: .secondaryAction) {
                     Button {
+                        showingFonts = true
+                    } label: {
+                        Label("글꼴 관리", systemImage: "textformat")
+                    }
+                    .accessibilityIdentifier("home.fonts")
+                }
+                ToolbarItem(placement: .secondaryAction) {
+                    Button {
                         showingLicenses = true
                     } label: {
                         Label("오픈소스 라이선스", systemImage: "doc.plaintext")
@@ -57,6 +66,9 @@ struct HomeView: View {
             }
             .sheet(isPresented: $showingLicenses) {
                 LicensesView()
+            }
+            .sheet(isPresented: $showingFonts) {
+                FontsView()
             }
             .task {
                 // 첫 프레임이 창에 붙은 다음 대기 중인 열기 요청을 처리한다.
